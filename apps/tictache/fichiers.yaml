@@ -1,5 +1,5 @@
 # Tic-Tâche (contrôle parental Android, repo tom333/tictache).
-# Sert l'APK de l'app enfant, téléchargé par les appareils pendant l'enrôlement par QR code.
+# Sert l'APK de l'app enfant (enrôlement par QR code) et version.json (mises à jour automatiques).
 # PUBLIC sans authentification : l'appareil en cours d'enrôlement n'a aucun identifiant.
 # L'APK ne contient aucun secret. Il est déposé par `outils/publier-apk.sh` (kubectl cp)
 # dans le volume, jamais dans une image. Sera remplacé par le backend en tranche 2.
@@ -69,6 +69,10 @@ spec:
       http:
         paths:
           - path: /enfant.apk
+            pathType: Exact
+            backend:
+              service: { name: fichiers, port: { number: 80 } }
+          - path: /version.json
             pathType: Exact
             backend:
               service: { name: fichiers, port: { number: 80 } }
