@@ -1,4 +1,4 @@
-# Un seul hôte public : APK et version.json servis par nginx, API par le backend.
+# Un seul hôte public : APK et version*.json servis par nginx, API par le backend.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -16,6 +16,14 @@ spec:
             backend:
               service: { name: fichiers, port: { number: 80 } }
           - path: /version.json
+            pathType: Exact
+            backend:
+              service: { name: fichiers, port: { number: 80 } }
+          - path: /parent.apk
+            pathType: Exact
+            backend:
+              service: { name: fichiers, port: { number: 80 } }
+          - path: /version-parent.json
             pathType: Exact
             backend:
               service: { name: fichiers, port: { number: 80 } }
