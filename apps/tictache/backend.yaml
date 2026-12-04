@@ -25,6 +25,10 @@ spec:
             # Client OAuth Web du projet Google Cloud perso : audience des jetons Google (pas un secret).
             - { name: TICTACHE_GOOGLE_CLIENT_ID, value: "498784028104-0i7h0n8plqle9inqqqntcm8j1u6nkll6.apps.googleusercontent.com" }
             - { name: JAVA_TOOL_OPTIONS, value: "-XX:MaxRAMPercentage=75" }
+            # Compte de service Firebase de la sonnette FCM (ADR 0002). Secret optionnel : sans lui, polling seul.
+            - { name: TICTACHE_FCM_COMPTE_SERVICE, value: /secrets/fcm/compte-service.json }
+          volumeMounts:
+            - { name: fcm, mountPath: /secrets/fcm, readOnly: true }
           readinessProbe:
             httpGet: { path: /api/sante, port: 8080 }
             initialDelaySeconds: 10
@@ -32,6 +36,9 @@ spec:
           resources:
             requests: { cpu: 20m, memory: 160Mi }
             limits: { memory: 384Mi }
+      volumes:
+        - name: fcm
+          secret: { secretName: tictache-fcm, optional: true }
 ---
 apiVersion: v1
 kind: Service
