@@ -1,0 +1,41 @@
+# Backend Tic-Tâche (Ktor). Image construite par `outils/publier-backend.sh` du repo tictache,
+# qui met aussi à jour le tag ci-dessous. Base `tictache` dans le PostgreSQL partagé (datalab).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  labels: { app: backend }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: backend }
+  template:
+    metadata:
+      labels: { app: backend }
+    spec:
+      containers:
+        - name: backend
+          image: localhost:32000/tictache-backend:16
+          ports:
+            - { name: http, containerPort: 8080 }
+          env:
+            - { name: TICTACHE_DB_URL, valueFrom: { secretKeyRef: { name: tictache-db, key: url } } }
+            - { name: TICTACHE_DB_USER, valueFrom: { secretKeyRef: { name: tictache-db, key: user } } }
+            - { name: TICTACHE_DB_PASSWORD, valueFrom: { secretKeyRef: { name: tictache-db, key: password } } }
+            - { name: JAVA_TOOL_OPTIONS, value: "-XX:MaxRAMPercentage=75" }
+          readinessProbe:
+            httpGet: { path: /api/sante, port: 8080 }
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          resources:
+            requests: { cpu: 20m, memory: 160Mi }
+            limits: { memory: 384Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  selector: { app: backend }
+  ports:
+    - { name: http, port: 80, targetPort: http }

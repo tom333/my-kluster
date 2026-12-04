@@ -3,3 +3,6 @@ kind: Kustomization
 namespace: tictache
 resources:
   - fichiers.yaml
+  - backend.yaml
+  - ingress.yaml
+  - sauvegarde.yaml

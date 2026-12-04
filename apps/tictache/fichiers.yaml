@@ -55,27 +55,3 @@ spec:
   selector: { app: fichiers }
   ports:
     - { name: http, port: 80, targetPort: http }
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: fichiers
-  annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
-spec:
-  ingressClassName: public
-  rules:
-    - host: tictache.tgu.ovh
-      http:
-        paths:
-          - path: /enfant.apk
-            pathType: Exact
-            backend:
-              service: { name: fichiers, port: { number: 80 } }
-          - path: /version.json
-            pathType: Exact
-            backend:
-              service: { name: fichiers, port: { number: 80 } }
-  tls:
-    - hosts: [tictache.tgu.ovh]
-      secretName: tictache-tls

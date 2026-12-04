@@ -1,0 +1,28 @@
+# Un seul hôte public : APK et version.json servis par nginx, API par le backend.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tictache
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: public
+  rules:
+    - host: tictache.tgu.ovh
+      http:
+        paths:
+          - path: /enfant.apk
+            pathType: Exact
+            backend:
+              service: { name: fichiers, port: { number: 80 } }
+          - path: /version.json
+            pathType: Exact
+            backend:
+              service: { name: fichiers, port: { number: 80 } }
+          - path: /api
+            pathType: Prefix
+            backend:
+              service: { name: backend, port: { number: 80 } }
+  tls:
+    - hosts: [tictache.tgu.ovh]
+      secretName: tictache-tls

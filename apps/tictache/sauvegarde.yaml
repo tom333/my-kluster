@@ -1,0 +1,53 @@
+# Sauvegarde quotidienne de la base tictache vers rustfs (S3), 30 jours conservés.
+# La perdre obligerait à réenrôler tous les appareils (ADR 0002 du repo tictache).
+# Identifiants S3 : SealedSecret `tictache-s3` (clé d'accès rustfs dédiée à Tic-Tâche).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sauvegarde
+spec:
+  schedule: "30 3 * * *"
+  timeZone: Pacific/Noumea
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: OnFailure
+          volumes:
+            - { name: dump, emptyDir: {} }
+          initContainers:
+            - name: pg-dump
+              image: postgres:18-alpine
+              env:
+                - { name: PGPASSWORD, valueFrom: { secretKeyRef: { name: tictache-db, key: password } } }
+              command:
+                - sh
+                - -ec
+                - pg_dump -h postgresql.datalab.svc.cluster.local -U tictache -d tictache -Fc -f /dump/tictache.dump
+              volumeMounts:
+                - { name: dump, mountPath: /dump }
+          containers:
+            - name: envoi
+              image: amazon/aws-cli:2.27.50
+              envFrom:
+                - secretRef: { name: tictache-s3 }
+              env:
+                - { name: AWS_DEFAULT_REGION, value: us-east-1 }
+              command:
+                - bash
+                - -ec
+                - |
+                  S3="aws --endpoint-url http://rustfs-svc.ia-lab.svc.cluster.local:9000 s3"
+                  B=s3://tictache-sauvegardes
+                  aws --endpoint-url http://rustfs-svc.ia-lab.svc.cluster.local:9000 s3api head-bucket --bucket tictache-sauvegardes 2>/dev/null || $S3 mb $B
+                  $S3 cp /dump/tictache.dump "$B/tictache-$(date +%F).dump"
+                  limite=$(date -d '-30 days' +%F)
+                  $S3 ls $B/ | awk '{print $4}' | while read f; do
+                    d=${f#tictache-}; d=${d%.dump}
+                    [[ "$d" < "$limite" ]] && $S3 rm "$B/$f"
+                  done
+                  echo "sauvegarde envoyée"
+              volumeMounts:
+                - { name: dump, mountPath: /dump }
