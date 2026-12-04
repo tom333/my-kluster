@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: localhost:32000/tictache-backend:36
+          image: localhost:32000/tictache-backend:37
           ports:
             - { name: http, containerPort: 8080 }
           env:
