@@ -15,13 +15,15 @@ spec:
     spec:
       containers:
         - name: backend
-          image: localhost:32000/tictache-backend:16
+          image: localhost:32000/tictache-backend:20
           ports:
             - { name: http, containerPort: 8080 }
           env:
             - { name: TICTACHE_DB_URL, valueFrom: { secretKeyRef: { name: tictache-db, key: url } } }
             - { name: TICTACHE_DB_USER, valueFrom: { secretKeyRef: { name: tictache-db, key: user } } }
             - { name: TICTACHE_DB_PASSWORD, valueFrom: { secretKeyRef: { name: tictache-db, key: password } } }
+            # Client OAuth Web du projet Google Cloud perso : audience des jetons Google (pas un secret).
+            - { name: TICTACHE_GOOGLE_CLIENT_ID, value: "498784028104-0i7h0n8plqle9inqqqntcm8j1u6nkll6.apps.googleusercontent.com" }
             - { name: JAVA_TOOL_OPTIONS, value: "-XX:MaxRAMPercentage=75" }
           readinessProbe:
             httpGet: { path: /api/sante, port: 8080 }
