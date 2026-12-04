@@ -14,7 +14,7 @@ spec:
       backoffLimit: 2
       template:
         spec:
-          restartPolicy: OnFailure
+          restartPolicy: Never  # pod en échec conservé : logs lisibles
           volumes:
             - { name: dump, emptyDir: {} }
           initContainers:
@@ -46,7 +46,7 @@ spec:
                   limite=$(date -d '-30 days' +%F)
                   $S3 ls $B/ | awk '{print $4}' | while read f; do
                     d=${f#tictache-}; d=${d%.dump}
-                    [[ "$d" < "$limite" ]] && $S3 rm "$B/$f"
+                    if [[ "$d" < "$limite" ]]; then $S3 rm "$B/$f"; fi
                   done
                   echo "sauvegarde envoyée"
               volumeMounts:
