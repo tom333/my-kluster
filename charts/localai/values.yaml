@@ -408,6 +408,11 @@ modelsConfigs:
   qwen4-35b-a3b-ista-iq3xxs: |
     name: qwen4-35b-a3b-ista-iq3xxs
     backend: llama-cpp
+    # Clé de PREMIER NIVEAU (LocalAI la passe au template) : dans `options` elle
+    # est ignorée par llama-cpp, d'où un `high` implicite au 1er banc (2026-12-08).
+    # Niveaux du template Qwen4 : xhigh, high (défaut), low, off ; `none` plante
+    # (LocalAI #13683). Scores ISTA mesurés en xhigh.
+    reasoning_effort: low
     known_usecases: [chat]
     # 128K : le banc tetris monte à 76K de contexte, et le KV de Qwen4 est léger
     # (10 couches sur 40 en gardent un, ici en q8_0).
@@ -451,10 +456,6 @@ modelsConfigs:
       - spec_n_max:1             # W055 sur 3060 : 1 meilleur ; Unsloth conseille 2 → à comparer
       # Alternative des guides 12 Go si cpu_moe + cache déçoit : n_cpu_moe:29
       # (valeur pour Q4_K_XL ; plus bas possible avec IQ3_XXS) + moe_cache_mib:1024.
-      # Niveaux Qwen4 : xhigh, high (défaut), low, off. `low` borne le raisonnement
-      # (un raisonnement non borné a fait sauter le plafond de tours d'ornith) ;
-      # les scores ISTA sont mesurés en xhigh.
-      - reasoning_effort:low
     function:
       automatic_tool_parsing_fallback: true
       grammar:
