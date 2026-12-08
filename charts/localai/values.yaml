@@ -763,7 +763,9 @@ modelsConfigs:
     name: qwen4-35b-a3b-ista-iq3xxs
     backend: llama-cpp
     known_usecases: [chat]
-    context_size: 32768
+    # 128K : le banc tetris monte à 76K de contexte, et le KV de Qwen4 est léger
+    # (10 couches sur 40 en gardent un, ici en q8_0).
+    context_size: 131072
     gpu_layers: 99
     f16: true
     flash_attention: true
