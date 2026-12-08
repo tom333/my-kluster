@@ -412,7 +412,7 @@ modelsConfigs:
     # est ignorée par llama-cpp, d'où un `high` implicite au 1er banc (2026-12-08).
     # Niveaux du template Qwen4 : xhigh, high (défaut), low, off ; `none` plante
     # (LocalAI #13683). Scores ISTA mesurés en xhigh.
-    reasoning_effort: low
+    reasoning_effort: xhigh
     known_usecases: [chat]
     # 128K : le banc tetris monte à 76K de contexte, et le KV de Qwen4 est léger
     # (10 couches sur 40 en gardent un, ici en q8_0).
