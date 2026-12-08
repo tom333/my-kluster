@@ -455,7 +455,7 @@ modelsConfigs:
       - n_cpu_moe:25
       - n_ubatch:2048
       - spec_type:draft-mtp
-      - spec_n_max:1             # W055 sur 3060 : 1 meilleur ; Unsloth conseille 2 → à comparer
+      - spec_n_max:2             # A/B 09/12 en cours (1 = W055 sur 3060, 2 = reco Unsloth)
       # Alternative des guides 12 Go si cpu_moe + cache déçoit : n_cpu_moe:29
       # (valeur pour Q4_K_XL ; plus bas possible avec IQ3_XXS) + moe_cache_mib:1024.
     function:
