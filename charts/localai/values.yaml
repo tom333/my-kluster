@@ -448,9 +448,10 @@ modelsConfigs:
       # n-gram (tenseur per_layer_token_embd) ne va jamais sur la carte, même avec
       # gpu_layers 99. Sans ça elle peut finir en VRAM ou recopiée en RAM.
       - override_tensor:per_layer_token_embd=CPU
-      - cpu_moe:true
-      - moe_cache_mib:4096         # 6400 (W055) : OOM à l'allocation du KV MTP (2026-12-08)
-      - moe_cache_cpu_share:0.5
+      # A/B 2026-12-09 : experts des 25 premières couches en RAM, les 15 autres sur
+      # la carte. Avec cpu_moe + moe_cache_mib:4096 (+ moe_cache_cpu_share:0.5),
+      # l'ingestion du prompt plafonnait à ~250 tok/s (tetris-etendu pi méd. 121 s).
+      - n_cpu_moe:25
       - n_ubatch:2048
       - spec_type:draft-mtp
       - spec_n_max:1             # W055 sur 3060 : 1 meilleur ; Unsloth conseille 2 → à comparer
