@@ -33,7 +33,7 @@ models:
       ${llama}
       --model /models/gemma-4-12B-it-qat-UD-Q4_K_XL.gguf
       --mmproj /models/mmproj-BF16.gguf
-      --ctx-size 131072 --no-mmap
+      --ctx-size 131072 --load-mode none
       --spec-type draft-mtp
       --spec-draft-model /models/mtp-gemma-4-12B-it.gguf
       --spec-draft-n-max 2
