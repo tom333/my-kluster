@@ -46,11 +46,6 @@ spec:
                 secretKeyRef:
                   name: localai-api-key
                   key: api-key
-            - name: OPENROUTER_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: openrouter-api-key
-                  key: api-key
           resources:
             requests:
               cpu: 500m
@@ -68,9 +63,6 @@ spec:
           volumeMounts:
             - name: config
               mountPath: /config
-            - name: models
-              mountPath: /models
-              readOnly: true
             - name: home
               mountPath: /home/moi
             - name: strata-share
@@ -81,10 +73,6 @@ spec:
         - name: config
           configMap:
             name: llama-swap-config
-        # Fichiers GGUF de LocalAI (gemma, Qwen4 ISTA).
-        - name: models
-          persistentVolumeClaim:
-            claimName: localai-models
         - name: home
           emptyDir: {}
         - name: strata-share
