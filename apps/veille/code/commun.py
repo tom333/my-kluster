@@ -24,7 +24,7 @@ LOCALAI = os.environ.get(
     "LOCALAI_URL", "http://llama-swap.localai.svc.cluster.local:8080/v1/chat/completions"
 )
 TXTAI = os.environ.get("TXTAI_URL", "http://txtai.txtai.svc.cluster.local:8000")
-MODELE = os.environ.get("MODELE", "gemma-4-12b-it-qat")
+MODELE = os.environ.get("MODELE", "qwen4-35b-a3b")
 CHAT_ID = os.environ.get("CHAT_ID", "843341688")
 ETAT = os.environ.get("ETAT_DIR", "/data/etat")
 CODE = os.path.dirname(os.path.abspath(__file__))
@@ -92,7 +92,7 @@ def telegram(texte):
 
 
 def llm(systeme, utilisateur, max_tokens=2048, temperature=1.0, essais=2):
-    """Un appel gemma via LocalAI. `reasoning_effort: none` est OBLIGATOIRE : sinon gemma
+    """Un appel LLM via llama-swap (Qwen4/Strata depuis le 12/12). `reasoning_effort: none` est OBLIGATOIRE : sinon le modèle
     passe tout le budget en raisonnement et `content` revient vide. Deux essais à une minute
     d'écart : absorbe un échec de chargement passager (VRAM prise par ComfyUI sur l'hôte)."""
     corps = {
