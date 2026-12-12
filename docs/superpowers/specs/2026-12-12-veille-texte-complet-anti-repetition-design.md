@@ -36,29 +36,25 @@ Les récupérations se font en parallèle, 4 à la fois (`concurrent.futures`, s
 caractères : environ 60 000 tokens au pire (60 items), soit ~30 s d'ingestion. Le
 contexte de 128K garde la marge pour le profil, la consigne et la sortie.
 
-### 2. Anti-répétition par txtai
+### 2. Anti-répétition : l'historique du thème, lu dans txtai
 
-Pour chaque item, une recherche txtai (SQL, mesurée à 0,13 s) :
+**Révisé après calibration (12/12).** La première idée, une recherche de similarité txtai
+par item avec un seuil, ne tient pas : sur 4 thèmes et 2 jours d'entrées réelles, une vraie
+répétition (release canary d'Hermes) score 0,42, moins que des paires sans rapport
+(0,45 à 0,56) ; avec le titre seul, idem. Le modèle d'embeddings ne sépare pas les cas,
+aucun seuil n'est fiable.
 
-```sql
-select id, text, date, score from txtai
-where similar('<titre> <300 premiers caractères>')
-  and source = 'veille' and job = '<catégorie>' and date >= '<aujourd'hui - 14 j>'
-limit 2
-```
+À la place : txtai fournit **le texte des digests déjà envoyés pour ce thème sur 14 jours**
+(requête SQL par `source`, `job` et `date`, sans similarité), les plus récents d'abord,
+plafonné à 30 000 caractères. Mesuré : 2 000 à 26 000 caractères selon le thème, soit au
+plus ~7 000 tokens. Le modèle reçoit `{"deja_envoye": "...", "items": [...]}` et juge
+lui-même ce qui est déjà vu : pas de seuil.
 
-Les résultats au-dessus d'un seuil de score sont joints à l'item :
-`"deja_rapporte": [{"date": "2026-12-10", "extrait": "<200 caractères du bloc>"}]`.
-
-Ajout au contrat de sortie : *un item portant `deja_rapporte` n'est rapporté que s'il
-apporte un changement substantiel depuis cette date (version majeure, fonctionnalité
-nouvelle, chiffre nouveau) ; dans ce cas, dis en une phrase ce qui a changé depuis la
-date indiquée. Sinon, ignore-le.*
-
-**Seuil.** Exemple mesuré : trois releases canary d'Hermes Agent à 0,76-0,78 de score
-entre elles. Le seuil est **calibré dans le plan** sur des paires connues (même sujet
-autre version / sujets différents du même thème), pas fixé à l'œil. Valeur de départ
-proposée : 0,70.
+Ajout au contrat de sortie : *ne rapporte pas à nouveau un sujet présent dans
+`deja_envoye` (même projet, modèle ou outil), sauf changement substantiel depuis (version
+majeure, fonctionnalité nouvelle, chiffre nouveau) ; dans ce cas, dis en une phrase ce
+qui a changé et depuis quelle date. Une version mineure ou un build quotidien n'est pas
+un changement substantiel.*
 
 ### 3. Mode brouillon
 
@@ -78,7 +74,7 @@ Telegram ni l'historique, et à comparer avant/après sur les mêmes entrées.
 | Panne | Comportement |
 |---|---|
 | `fetch-content` échoue sur un item | contenu du flux, compté dans le bilan (`texte complet 41/60`) |
-| txtai injoignable | digest sans anti-répétition, mentionné dans le bilan ; pas d'alerte Telegram (ce n'est pas bloquant) |
+| txtai injoignable | digest sans historique, mentionné dans le bilan ; pas d'alerte Telegram (ce n'est pas bloquant) |
 | contexte trop long malgré la troncature | erreur du modèle → alerte existante ; la troncature est calculée pour ne pas l'atteindre |
 
 ## Hors périmètre
@@ -101,8 +97,8 @@ Telegram ni l'historique, et à comparer avant/après sur les mêmes entrées.
 
 ## Risques
 
-- **Le modèle ignore la consigne** `deja_rapporte` : vérifié en brouillon avant mise en
-  service ; si besoin, filtrage déterministe au-dessus d'un score plus haut (ex. 0,85).
+- **Le modèle ignore l'historique** : vérifié en brouillon avant mise en service, sur des
+  entrées dont le sujet figure dans `deja_envoye`.
 - **Concurrence GPU** : la veille lit plus, donc occupe la carte plus longtemps. À
   surveiller avec les sessions pi/opencode (une requête à la fois).
 - **Sites qui bloquent l'extraction** (Cloudflare) : repli sur le flux, sans effet pire

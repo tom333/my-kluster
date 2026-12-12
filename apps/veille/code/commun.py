@@ -10,6 +10,7 @@ import sys
 import time
 import traceback
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -21,7 +22,8 @@ MINIFLUX = os.environ.get(
     "MINIFLUX_URL", "http://miniflux.miniflux.svc.cluster.local:8080"
 )
 LOCALAI = os.environ.get(
-    "LOCALAI_URL", "http://llama-swap.localai.svc.cluster.local:8080/v1/chat/completions"
+    "LOCALAI_URL",
+    "http://llama-swap.localai.svc.cluster.local:8080/v1/chat/completions",
 )
 TXTAI = os.environ.get("TXTAI_URL", "http://txtai.txtai.svc.cluster.local:8000")
 MODELE = os.environ.get("MODELE", "qwen4-35b-a3b")
@@ -116,12 +118,13 @@ def llm(systeme, utilisateur, max_tokens=2048, temperature=1.0, essais=2):
     return (rep["choices"][0]["message"].get("content") or "").strip()
 
 
-def miniflux(chemin, data=None, method=None):
+def miniflux(chemin, data=None, method=None, timeout=60):
     return http(
         MINIFLUX + chemin,
         data,
         headers={"X-Auth-Token": os.environ["MINIFLUX_TOKEN"]},
         method=method,
+        timeout=timeout,
     )
 
 
@@ -150,6 +153,30 @@ def indexer(job, texte):
     http(TXTAI + "/add", docs, headers=h, timeout=300)
     http(TXTAI + "/upsert", headers=h, timeout=300)
     return len(docs)
+
+
+def historique(job, depuis, plafond=30000):
+    """Texte des digests déjà envoyés pour `job` depuis `depuis` (AAAA-MM-JJ), lu dans txtai,
+    les plus récents d'abord, coupé à `plafond` caractères. Lève si txtai est HS.
+    Pas de recherche par similarité : calibrée le 12/12, elle ne sépare pas une vraie
+    répétition de sujets sans rapport (cf. spec 2026-12-12-veille-texte-complet)."""
+    sql = (
+        "select text, date from txtai where source = 'veille' "
+        "and job = '%s' and date >= '%s' limit 1000" % (job.replace("'", "''"), depuis)
+    )
+    h = {"Authorization": "Bearer " + os.environ["TXTAI_TOKEN"]}
+    blocs = http(
+        TXTAI + "/search?query=" + urllib.parse.quote(sql), headers=h, timeout=30
+    )
+    blocs.sort(key=lambda x: x.get("date") or "", reverse=True)
+    morceaux, total = [], 0
+    for b in blocs:
+        corps = (b.get("text") or "").split("]", 1)[-1].strip()
+        if total + len(corps) > plafond:
+            break
+        morceaux.append("[%s] %s" % (b.get("date"), corps))
+        total += len(corps)
+    return "\n———\n".join(morceaux)
 
 
 def lire_etat(nom, defaut):

@@ -1,4 +1,4 @@
-# Profil — ma stack, par rôle (2026-11-13)
+# Profil — ma stack, par rôle (2026-12-12)
 
 Ce fichier est injecté dans chaque appel LLM de la veille. Il sert à JUGER la pertinence
 d'une nouvelle (« ça touche quoi chez moi ? ») et à REPÉRER les alternatives (« qui joue le
@@ -10,21 +10,15 @@ remplace l'un des composants ci-dessous est précisément ce que je veux voir.
 - Cluster Kubernetes MicroK8s **single-node** sur ce PC, GitOps ArgoCD, NAS NFS.
 
 ## Inférence LLM locale
-- Serveur : **LocalAI** v4.12 (API OpenAI-compatible), backend `cuda12-llama-cpp`
-  = **llama.cpp** CUDA 12, backend réinstallé le 2026-10-31. Un seul modèle résident.
-- Modèle courant : **gemma-4-12b-it-qat** (Google, QAT Q4_0, GGUF ~6,7 Go, ~10 Go VRAM
-  à 131 072 de contexte grâce à la SWA, tool-calling via template jinja). Au banc maison
-  (projet Python à réparer, 44 tests) : 41/44 à 49 152 de contexte. Remplaçants déjà
-  battus : qwen3-coder-30b (32/44, 1 bit), qwopus3.5-9b (20/44).
-- Ce qui ferait changer de modèle : meilleur en code + appel d'outils fiable, GGUF
-  ≤ ~9 Go, provenance officielle ou QAT (un finetune communautaire casse souvent le
-  template d'outils), contexte ≥ 64k (plancher Hermes Agent).
-- Autres backends installés : vllm, diffusers, stablediffusion-ggml, trellis2cpp, bonsai,
-  transformers, piper, qwen-tts.
+- Serveur : **llama-swap** (proxy OpenAI-compatible, un modèle à la fois, déchargé après
+  30 min) devant le moteur **Strata** (q4-lite). LocalAI retiré le 2026-12-12.
+- Modèle unique : **Qwen4-35B-A3B** (MoE, 3 Md actifs, quant GSQ-RCO IQ3_XXS, experts en
+  RAM), 128K de contexte, ~2 000 tok/s d'ingestion, ~115 tok/s de génération. Banc maison
+  (projet Python à étendre, 62 tests) : 3/3 en 23 s médian, contre 128 s sous llama.cpp.
+- Ce qui ferait changer : meilleur en code + appel d'outils fiable sur 12 Go de VRAM,
+  ou un moteur plus rapide que Strata pour ce modèle (llama.cpp, ik_llama, SGLang…).
 
 ## Agents et harnais de codage
-- **Hermes Agent** (chat Telegram, modèle cloud deepseek-v4-flash via OpenRouter ;
-  recherche web Tavily). Un modèle local le remplacerait s'il tenait le multi-tours.
 - Harnais testés au banc : pi, nu, aider, opencode ; **Claude Code** au quotidien ;
   **Paseo** orchestre les agents de code. Critères : comment le harnais pousse
   l'information au modèle, taille du préambule, format d'édition, support des serveurs
@@ -34,7 +28,7 @@ remplace l'un des composants ci-dessous est précisément ce que je veux voir.
 - Orchestrateur : **Dagster** (K8sRunLauncher, DuckLake). Kestra testé puis retiré.
 - Données : **DuckDB** / DuckLake, **Polars**, **marimo**, JupyterHub, MLflow, RustFS
   (S3), Qdrant, PostgreSQL. Python outillé par uv et ruff.
-- Mémoire sémantique : **txtai**.
+- Mémoire sémantique : **txtai** (archive des digests, relue par la veille).
 
 ## Veille elle-même
 - **Miniflux** (lecteur et état lu/non-lu) + **RSSHub**, planification **Dkron**,

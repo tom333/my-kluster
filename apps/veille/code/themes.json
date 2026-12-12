@@ -15,7 +15,7 @@
  "data-ia": {
   "categorie": "data-ia",
   "max_entrees": 40,
-  "consigne": "Sections, dans cet ordre, chacune seulement si elle a du neuf : 🐍 Python Data,\n🦆 DuckDB, 📓 marimo, 🧠 Hermes Agent, 🔄 Orchestrateurs, 🧠 IA & Data (tendances).\nPar section, max 3 items : titre, 1 à 2 phrases sur ce qui change (release : la version\net l'apport concret ; article : la thèse), '🔗 ' + lien exact. Les notes de version\npurement correctives (typos, CI) ne sont pas rapportées. Rien de not Section finale obligatoire '🔭 Alternatives à ma stack' : tout outil, service ou modèle vu dans les items qui joue le même rôle qu'un composant du profil et gagne du terrain (max 3, même hors des sections ci-dessus). Si rien ne s'y rapporte, écris '🔭 Alternatives : rien vu'. Rien du tout : sentinelle."
+  "consigne": "Sections, dans cet ordre, chacune seulement si elle a du neuf : 🐍 Python Data,\n🦆 DuckDB, 📓 marimo, 🔄 Orchestrateurs, 🧠 IA & Data (tendances).\nPar section, max 3 items : titre, 1 à 2 phrases sur ce qui change (release : la version\net l'apport concret ; article : la thèse), '🔗 ' + lien exact. Les notes de version\npurement correctives (typos, CI) ne sont pas rapportées. Rien de not Section finale obligatoire '🔭 Alternatives à ma stack' : tout outil, service ou modèle vu dans les items qui joue le même rôle qu'un composant du profil et gagne du terrain (max 3, même hors des sections ci-dessus). Si rien ne s'y rapporte, écris '🔭 Alternatives : rien vu'. Rien du tout : sentinelle."
  },
  "decouvertes": {
   "categorie": "decouvertes",
