@@ -1,4 +1,7 @@
-replicaCount: 1
+# 0 depuis le 2026-12-12 : le GPU de pc est servi par llama-swap (apps/llama-swap,
+# llm.tgu.ovh). LocalAI est gardé pour repli : remettre 1 ET passer llama-swap à 0
+# (un seul GPU, allocation exclusive).
+replicaCount: 0
 
 image:
   repository: localai/localai

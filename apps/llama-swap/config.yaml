@@ -1,0 +1,83 @@
+# llama-swap : remplace LocalAI pour le GPU du nœud pc (RTX 3060 12 Go).
+# Un seul modèle chargé à la fois (comportement par défaut : un groupe implicite,
+# swap + exclusive), lancé à la 1re requête, arrêté quand un autre est demandé.
+# Doc : https://github.com/mostlygeek/llama-swap/blob/main/docs/config.example.yaml
+#
+# Le fichier est rechargé à chaud (-watch-config) : le ConfigMap a un nom fixe,
+# donc un commit ici se propage en ~1 min sans redémarrer le pod.
+
+# Strata charge Qwen4 en ~60 s ; llama.cpp gemma en ~15 s. 900 s de marge pour
+# le premier démarrage (lecture à froid des 15 Go + 21 Go depuis le disque).
+healthCheckTimeout: 900
+logToStdout: "proxy,upstream"
+globalTTL: 0
+unloadTimeout: 60
+
+# Même clé que LocalAI (secret localai-api-key) : clients inchangés.
+apiKeys:
+  - "${env.LOCALAI_API_KEY}"
+
+macros:
+  # llama-server de l'image (build llama.cpp indiqué dans le tag de l'image).
+  # cache-ram 0 : sinon les KV des slots inactifs partent en RAM hôte (cf. OOM 09/2026).
+  llama: >
+    /app/llama-server --host 127.0.0.1 --port ${PORT}
+    --jinja --flash-attn on --cache-ram 0 --parallel 1
+    --n-gpu-layers 99 --threads 5
+    --cache-type-k q8_0 --cache-type-v q8_0
+
+models:
+  # Modèle de la veille (Dkron, 6h40-8h et 20h) et alias `current`.
+  gemma-4-12b-it-qat:
+    cmd: |
+      ${llama}
+      --model /models/gemma-4-12B-it-qat-UD-Q4_K_XL.gguf
+      --mmproj /models/mmproj-BF16.gguf
+      --ctx-size 131072 --no-mmap
+      --spec-type draft-mtp
+      --spec-draft-model /models/mtp-gemma-4-12B-it.gguf
+      --spec-draft-n-max 2
+      --temp 1.0 --top-p 0.95 --top-k 64
+    aliases:
+      - current
+
+  # Qwen4-35B-A3B servi par Strata (moteur q4-lite). Banc tetris-étendu pi 1.8.0
+  # le 12/12 : médiane 25 s contre 128 s pour llama.cpp ; ingestion ~2 000 tok/s,
+  # décodage ~116 tok/s. Fichiers et paquet : ~/.local/share/strata (hostPath).
+  # Profil = celui écrit par `strata launch` sur l'hôte (strata-qwen4.json).
+  qwen4-35b-a3b:
+    cmd: |
+      /home/moi/.local/share/strata/terminal/0.1.78/bin/strata serve
+      --profile /config/strata-qwen4.json
+      --host 127.0.0.1 --port ${PORT} --parallel 1 --quiet
+    # Strata n'a pas de /health.
+    checkEndpoint: /v1/models
+    useModelName: qwen4-35b-a3b-gsq-rco-iq3_xxs
+
+  # Même modèle via llama.cpp (fichiers ISTA de LocalAI), gardé pour comparaison
+  # et repli. Réglages repris de LocalAI (A/B des 08-09/12).
+  qwen4-35b-a3b-ista-iq3xxs:
+    cmd: |
+      ${llama}
+      --model /models/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf
+      --ctx-size 131072
+      --override-tensor per_layer_token_embd=CPU
+      --n-cpu-moe 25 --ubatch-size 2048
+      --spec-type draft-mtp --spec-draft-n-max 1
+      --reasoning-effort low
+      --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0
+
+# Relais OpenRouter (remplace le backend cloud-proxy de LocalAI).
+peers:
+  openrouter:
+    proxy: https://openrouter.ai/api
+    apiKey: "${env.OPENROUTER_API_KEY}"
+    models:
+      - deepseek/deepseek-v4-flash
+
+# Garde l'ancien nom LocalAI pour le relais.
+selectors:
+  deepseek-v4-flash:
+    strategy: pin
+    targets:
+      - openrouter/deepseek/deepseek-v4-flash

@@ -21,7 +21,7 @@ MINIFLUX = os.environ.get(
     "MINIFLUX_URL", "http://miniflux.miniflux.svc.cluster.local:8080"
 )
 LOCALAI = os.environ.get(
-    "LOCALAI_URL", "http://localai.localai.svc.cluster.local:8080/v1/chat/completions"
+    "LOCALAI_URL", "http://llama-swap.localai.svc.cluster.local:8080/v1/chat/completions"
 )
 TXTAI = os.environ.get("TXTAI_URL", "http://txtai.txtai.svc.cluster.local:8000")
 MODELE = os.environ.get("MODELE", "gemma-4-12b-it-qat")

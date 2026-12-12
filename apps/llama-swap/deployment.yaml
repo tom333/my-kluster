@@ -1,0 +1,136 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llama-swap
+  labels:
+    app: llama-swap
+spec:
+  replicas: 1
+  # Un seul GPU : l'ancien pod doit le rendre avant que le nouveau démarre.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: llama-swap
+  template:
+    metadata:
+      labels:
+        app: llama-swap
+    spec:
+      # Les fichiers Strata sont sur le disque de pc (hostPath).
+      nodeSelector:
+        kubernetes.io/hostname: pc
+      # Même priorité que LocalAI : évincé par les runs minimind (gpu-training).
+      priorityClassName: localai-high
+      # uid 1000 = propriétaire de ~/.local/share/strata sur l'hôte.
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+      containers:
+        - name: llama-swap
+          image: ghcr.io/mostlygeek/llama-swap:v281-cuda-b13186
+          command:
+            - /app/llama-swap
+            - -config
+            - /config/config.yaml
+            - -watch-config
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            # Strata résout ses composants et données sous $HOME/.local.
+            - name: HOME
+              value: /home/moi
+            - name: LOCALAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: localai-api-key
+                  key: api-key
+            - name: OPENROUTER_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: openrouter-api-key
+                  key: api-key
+          resources:
+            requests:
+              cpu: 500m
+              memory: 4Gi
+              nvidia.com/gpu: 1
+            limits:
+              cpu: "6"
+              memory: 32Gi
+              nvidia.com/gpu: 1
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: models
+              mountPath: /models
+              readOnly: true
+            - name: home
+              mountPath: /home/moi
+            - name: strata-share
+              mountPath: /home/moi/.local/share/strata
+            - name: strata-state
+              mountPath: /home/moi/.local/state/strata
+      volumes:
+        - name: config
+          configMap:
+            name: llama-swap-config
+        # Fichiers GGUF de LocalAI (gemma, Qwen4 ISTA).
+        - name: models
+          persistentVolumeClaim:
+            claimName: localai-models
+        - name: home
+          emptyDir: {}
+        - name: strata-share
+          hostPath:
+            path: /home/moi/.local/share/strata
+            type: Directory
+        # Journal du moteur et cache des conversations de Strata.
+        - name: strata-state
+          hostPath:
+            path: /home/moi/.local/state/strata
+            type: Directory
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: llama-swap
+spec:
+  selector:
+    app: llama-swap
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: llama-swap
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    # Filtre LAN partiel (cf. AGENTS.md) : la clé d'API reste obligatoire.
+    traefik.ingress.kubernetes.io/router.middlewares: localai-lan-only@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: llm.tgu.ovh
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: llama-swap
+                port:
+                  name: http
+  tls:
+    - hosts:
+        - llm.tgu.ovh
+      secretName: llm-tls

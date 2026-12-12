@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Même namespace que LocalAI : réutilise le PVC localai-models et les secrets
+# localai-api-key / openrouter-api-key.
+namespace: localai
+resources:
+  - deployment.yaml
+configMapGenerator:
+  - name: llama-swap-config
+    files:
+      - config.yaml
+      - strata-qwen4.json
+generatorOptions:
+  # Nom fixe : le ConfigMap se met à jour en place et llama-swap le recharge
+  # (-watch-config) sans redémarrer le pod.
+  disableNameSuffixHash: true
