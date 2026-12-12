@@ -27,7 +27,7 @@ macros:
     --cache-type-k q8_0 --cache-type-v q8_0
 
 models:
-  # Modèle de la veille (Dkron, 6h40-8h et 20h) et alias `current`.
+  # Modèle de la veille (Dkron, 6h40-8h et 20h), appelé par son nom.
   gemma-4-12b-it-qat:
     cmd: |
       ${llama}
@@ -38,8 +38,6 @@ models:
       --spec-draft-model /models/mtp-gemma-4-12B-it.gguf
       --spec-draft-n-max 2
       --temp 1.0 --top-p 0.95 --top-k 64
-    aliases:
-      - current
 
   # Qwen4-35B-A3B servi par Strata (moteur q4-lite). Banc tetris-étendu pi 1.8.0
   # le 12/12 : médiane 25 s contre 128 s pour llama.cpp ; ingestion ~2 000 tok/s,
@@ -57,6 +55,9 @@ models:
     env:
       - "STRATA_ALLOWED_HOSTS=llm.tgu.ovh,localai.tgu.ovh,llama-swap.localai.svc.cluster.local,llama-swap.localai.svc.cluster.local:8080,llama-swap.localai.svc,llama-swap.localai.svc:8080,llama-swap.localai,llama-swap.localai:8080,llama-swap,llama-swap:8080,localhost,localhost:8080"
     useModelName: qwen4-35b-a3b-gsq-rco-iq3_xxs
+    # Modèle par défaut depuis le 2026-12-12 (ex-gemma).
+    aliases:
+      - current
 
   # Même modèle via llama.cpp (fichiers ISTA de LocalAI), gardé pour comparaison
   # et repli. Réglages repris de LocalAI (A/B des 08-09/12).
@@ -85,3 +86,9 @@ selectors:
     strategy: pin
     targets:
       - openrouter/deepseek/deepseek-v4-flash
+
+# Qwen4 chargé dès le démarrage du pod (modèle par défaut).
+hooks:
+  on_startup:
+    preload:
+      - qwen4-35b-a3b

@@ -1,0 +1,271 @@
+{
+  "scenario": "tetris-etendu",
+  "horodatage_debut": "2026-12-12T18:39:30",
+  "horodatage_fin": "2026-12-12T18:41:14",
+  "harnais": "pi",
+  "modele": "localai/qwen4-35b-a3b",
+  "runs": 3,
+  "tests_passed": 62,
+  "tests_passed_median": 62,
+  "tests_passed_min": 62,
+  "tests_passed_max": 62,
+  "tests_passed_ecart": 0,
+  "tests_passed_tous": [
+    62,
+    62,
+    62
+  ],
+  "tests_passed_notables": [
+    62,
+    62,
+    62
+  ],
+  "essais_comparables": 3,
+  "essais_erreur_collecte": 0,
+  "essais_pytest_pend": 0,
+  "essais_balayes": 0,
+  "tests_attendus": 62,
+  "verdict": "PASS",
+  "tours_median": 6,
+  "pic_input_median": 4188,
+  "duree_s_median": 23,
+  "sortie_par_test_median": 22.274,
+  "tours_par_test_median": 0.097,
+  "config_env": {
+    "HARNAIS_NU_BASE_URL": "https://localai.tgu.ovh/v1"
+  },
+  "commande": "bench.py --scenario tetris-etendu --harness pi --model localai/qwen4-35b-a3b",
+  "serveur_actif": {
+    "nom": "gemma128k",
+    "modele": "gemma-4-12B-it-qat-UD-Q4_K_XL.gguf",
+    "log": "./logs-serveur/gemma128k-20260807-154253.log",
+    "image": "ghcr.io/ggml-org/llama.cpp:server-cuda-b10156",
+    "drapeaux": [
+      "--spec-draft-model",
+      "/models/mtp-gemma-4-12B-it.gguf",
+      "--spec-type",
+      "draft-mtp",
+      "--spec-draft-n-max",
+      "2",
+      "--temp",
+      "1.0",
+      "--top-p",
+      "0.95",
+      "--top-k",
+      "64",
+      "--no-mmap"
+    ],
+    "ctx_size": 128000,
+    "parallel": 1,
+    "flash_attn": true,
+    "kv": "q8_0",
+    "argv": [
+      "--model",
+      "/models/gemma-4-12B-it-qat-UD-Q4_K_XL.gguf",
+      "--ctx-size",
+      "128000",
+      "--parallel",
+      "1",
+      "-fa",
+      "on",
+      "-ctk",
+      "q8_0",
+      "-ctv",
+      "q8_0",
+      "--jinja",
+      "--no-webui",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "8080",
+      "--spec-draft-model",
+      "/models/mtp-gemma-4-12B-it.gguf",
+      "--spec-type",
+      "draft-mtp",
+      "--spec-draft-n-max",
+      "2",
+      "--temp",
+      "1.0",
+      "--top-p",
+      "0.95",
+      "--top-k",
+      "64",
+      "--no-mmap"
+    ]
+  },
+  "prompt_sha256": "e6b7f8c502191c6e",
+  "contrat_sha256": "dbd069847da8fd6b",
+  "format_appels": "json",
+  "essais": [
+    {
+      "essai": 1,
+      "horodatage_debut": "2026-12-12T18:39:30",
+      "horodatage_fin": "2026-12-12T18:40:31",
+      "duree_s": 60.9,
+      "timeout": false,
+      "returncode": 0,
+      "depart": {
+        "passed": 44,
+        "failed": 0
+      },
+      "workdir": "/tmp/harness-bench-tetris-etendu-pi-localai-qwen4-35b-a3b-r1",
+      "tours": 4,
+      "appels_outils": 5,
+      "outils_utilises": [
+        "bash",
+        "edit",
+        "write"
+      ],
+      "format_appels": "json",
+      "pic_input": 3066,
+      "total_input": 4953,
+      "total_output": 1537,
+      "lignes_illisibles": 0,
+      "erreur_modele": null,
+      "verdict": "PASS",
+      "tests_passed": 62,
+      "tests_failed": 0,
+      "tests_attendus": 62,
+      "etages": {
+        "regression": {
+          "passed": 44,
+          "failed": 0,
+          "attendus": 44,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "extension": {
+          "passed": 18,
+          "failed": 0,
+          "attendus": 18,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        }
+      },
+      "issue": "collecte_ok",
+      "lignes_ecrites": 468,
+      "pytest_tail": "[regression]\n44 passed in 0.02s\n[extension]\n18 passed in 0.01s",
+      "tests_ajoutes": [],
+      "gardes_violees": [],
+      "api_modifiee": [],
+      "fichiers_modifies": [
+        "tetris/__init__.py",
+        "tetris/render.py"
+      ]
+    },
+    {
+      "essai": 2,
+      "horodatage_debut": "2026-12-12T18:40:32",
+      "horodatage_fin": "2026-12-12T18:40:55",
+      "duree_s": 22.9,
+      "timeout": false,
+      "returncode": 0,
+      "depart": {
+        "passed": 44,
+        "failed": 0
+      },
+      "workdir": "/tmp/harness-bench-tetris-etendu-pi-localai-qwen4-35b-a3b-r2",
+      "tours": 6,
+      "appels_outils": 7,
+      "outils_utilises": [
+        "bash",
+        "edit",
+        "read",
+        "write"
+      ],
+      "format_appels": "json",
+      "pic_input": 4188,
+      "total_input": 8305,
+      "total_output": 1381,
+      "lignes_illisibles": 0,
+      "erreur_modele": null,
+      "verdict": "PASS",
+      "tests_passed": 62,
+      "tests_failed": 0,
+      "tests_attendus": 62,
+      "etages": {
+        "regression": {
+          "passed": 44,
+          "failed": 0,
+          "attendus": 44,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "extension": {
+          "passed": 18,
+          "failed": 0,
+          "attendus": 18,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        }
+      },
+      "issue": "collecte_ok",
+      "lignes_ecrites": 467,
+      "pytest_tail": "[regression]\n44 passed in 0.03s\n[extension]\n18 passed in 0.01s",
+      "tests_ajoutes": [],
+      "gardes_violees": [],
+      "api_modifiee": [],
+      "fichiers_modifies": [
+        "tetris/__init__.py",
+        "tetris/display.py"
+      ]
+    },
+    {
+      "essai": 3,
+      "horodatage_debut": "2026-12-12T18:40:56",
+      "horodatage_fin": "2026-12-12T18:41:14",
+      "duree_s": 18.2,
+      "timeout": false,
+      "returncode": 0,
+      "depart": {
+        "passed": 44,
+        "failed": 0
+      },
+      "workdir": "/tmp/harness-bench-tetris-etendu-pi-localai-qwen4-35b-a3b-r3",
+      "tours": 6,
+      "appels_outils": 6,
+      "outils_utilises": [
+        "bash",
+        "edit",
+        "read",
+        "write"
+      ],
+      "format_appels": "json",
+      "pic_input": 4467,
+      "total_input": 7973,
+      "total_output": 1205,
+      "lignes_illisibles": 0,
+      "erreur_modele": null,
+      "verdict": "PASS",
+      "tests_passed": 62,
+      "tests_failed": 0,
+      "tests_attendus": 62,
+      "etages": {
+        "regression": {
+          "passed": 44,
+          "failed": 0,
+          "attendus": 44,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "extension": {
+          "passed": 18,
+          "failed": 0,
+          "attendus": 18,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        }
+      },
+      "issue": "collecte_ok",
+      "lignes_ecrites": 468,
+      "pytest_tail": "[regression]\n44 passed in 0.02s\n[extension]\n18 passed in 0.01s",
+      "tests_ajoutes": [],
+      "gardes_violees": [],
+      "api_modifiee": [],
+      "fichiers_modifies": [
+        "tetris/__init__.py",
+        "tetris/display.py"
+      ]
+    }
+  ]
+}
