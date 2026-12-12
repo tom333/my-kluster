@@ -55,7 +55,7 @@ models:
     # llama-swap transmet le Host du client ; Strata refuse tout nom inconnu
     # (protection DNS rebinding) → 403 sans cette liste.
     env:
-      - "STRATA_ALLOWED_HOSTS=llm.tgu.ovh,llama-swap.localai.svc.cluster.local,llama-swap.localai.svc.cluster.local:8080,llama-swap.localai.svc,llama-swap.localai,llama-swap,llama-swap:8080,localhost,localhost:8080"
+      - "STRATA_ALLOWED_HOSTS=llm.tgu.ovh,localai.tgu.ovh,llama-swap.localai.svc.cluster.local,llama-swap.localai.svc.cluster.local:8080,llama-swap.localai.svc,llama-swap.localai,llama-swap,llama-swap:8080,localhost,localhost:8080"
     useModelName: qwen4-35b-a3b-gsq-rco-iq3_xxs
 
   # Même modèle via llama.cpp (fichiers ISTA de LocalAI), gardé pour comparaison

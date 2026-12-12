@@ -105,7 +105,8 @@ Les fichiers `.disable` sont ignorés. Pour désactiver une app, suffixe son fic
 | `postgresql`  | `datalab`  | charts.bitnami.com              | 18.6.6    | `auth.existingSecret: postgresql-credentials` (SealedSecret) |
 | `qdrant`      | `datalab`  | qdrant.to/helm                  | 1.17.0    | Vector DB, config minimale                    |
 | `jupyter`     | `datalab`  | tom333.github.io/my-charts      | 0.1.18    | Image custom, DuckDB, Marimo, JupyterLSP      |
-| `localai`     | `localai`  | ce dépôt → `charts/localai/`   | HEAD      | LocalAI GPU NVIDIA, MVP Qwen2.5-1.5B Q4_K_M, ingress LAN-only + token API |
+| `llama-swap`  | `localai`  | ce dépôt → `apps/llama-swap/`  | v281-cuda-b13186 | **Sert le GPU de pc depuis le 2026-12-12** (remplace LocalAI). Un modèle à la fois, lancé à la 1re requête. `config.yaml` (ConfigMap à nom fixe, rechargé à chaud) : `qwen4-35b-a3b` = **Strata** q4-lite (`strata serve --profile strata-qwen4.json`, fichiers en hostPath `/home/moi/.local/share/strata` + `.local/state/strata`, uid 1000, `STRATA_ALLOWED_HOSTS` obligatoire sinon 403), `qwen4-35b-a3b-ista-iq3xxs` et `gemma-4-12b-it-qat` (alias `current`) = `llama-server` de l'image (GGUF du PVC `localai-models`), `deepseek-v4-flash` = relais OpenRouter (`peers`). Hosts `localai.tgu.ovh` + `llm.tgu.ovh`, `lan-only` + même clé `localai-api-key`. ⚠️ Flags llama-server du build de l'image (ex. `--no-mmap` → `--load-mode none`). |
+| `localai`     | `localai`  | ce dépôt → `charts/localai/`   | HEAD      | **`replicaCount: 0` + ingress off depuis le 2026-12-12** (repli : remettre 1 ET llama-swap à 0, un seul GPU). |
 | `hermes-agent`| `hermes`   | — | — | **RETIRÉ le 2026-11-14** (`hermes-agent-app.yaml.disable`, SealedSecrets `hermes-*.disable`, ns supprimé à la main). Plus aucun message Telegram depuis le 27/07 ; veille passée sur Dkron (`apps/veille`), l'accès agent mobile = Paseo. Archive `/opt/data` + `/workspace` : `/mnt/nas/backups/hermes/hermes-2026-11-14.tar.gz`. Le bot Telegram reste utilisé en `sendMessage` seul par la veille (jeton dans `veille-secrets`). |
 
 ### Monitoring (namespace `monitoring`)
@@ -227,7 +228,7 @@ kubectl get secret -n kube-system \
 - **Workaround obligatoire** sur cette install : patcher la `ClusterPolicy` avec `DISABLE_DEV_CHAR_SYMLINK_CREATION=true` (bug NVIDIA gpu-operator #430, le validator essaie de recréer des symlinks `/dev/char/` déjà présents).
 - Allocation GPU : **exclusive** (`nvidia.com/gpu: 1` en `requests` ET `limits`). **Pas de Time-Slicing** (provoque des erreurs mémoire).
 - Carte actuelle : **RTX 3060, 12 GB** (Ampere CC 8.6, tensor cores FP16/BF16, supporte Flash Attention natif).
-- Consommateurs GPU sur `pc` : LocalAI (permanent, `localai-high`) et les runs Dagster de minimind (`gpu-training`, priorité supérieure : LocalAI est évincé pendant un run puis replanifié à sa fin ; éviter les runs à cheval sur les créneaux de la veille Dkron, 6h40-8h et 20h). Toute autre Application demandant `nvidia.com/gpu` entrera en compétition (file d'attente Pending).
+- Consommateurs GPU sur `pc` : llama-swap (permanent, `localai-high`, ex-LocalAI) et les runs Dagster de minimind (`gpu-training`, priorité supérieure : LocalAI est évincé pendant un run puis replanifié à sa fin ; éviter les runs à cheval sur les créneaux de la veille Dkron, 6h40-8h et 20h). Toute autre Application demandant `nvidia.com/gpu` entrera en compétition (file d'attente Pending).
 
 ### Spécificités MicroK8s
 
