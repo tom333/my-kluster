@@ -1,0 +1,15 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  creationTimestamp: null
+  name: pred-llm-key
+  namespace: selfhost
+spec:
+  encryptedData:
+    api-key: AgBeVNac20vKu3cHMkPnMR+dn//wUfhBZeJcYQpWWQtDzGwyd1edpMleVP05/k2BopeOU3NLz+f+iVVOIE93xp8WOupvrS1Op4RhZjtr2JbtzJ/S+PsfPIJ8s4jq1wo1H2BW1EbKcq+efrkWIDsw8FuJgau8Ok5KlLK/UZW1QQhA+GdY7+Y7swlJrOK+zCrRf1or34JWOTDEeY4IBpdHCe64AIesBE+uP366GzCOs3EMRzhc4VkwU6X99bKyfNYVH4a6XMw11slppLm/RYFzsuo1CEMq4T7qVIMblA13aEHbNXSKgxvJD5XoUWbGi0FFCd4879A8VX8yVm7FprIGTxVpIWLcSXN9Ys+oMVNUfrqrubNq+cdJS1lSVk8/VOXTh4IPvA2GLFjNi0S719hjHgvNhbJVCBicv0iD8jqKuM3lO+gzPAEbwU4uNYs3AILdVSpaaeJLaAb92sNUYYQbYxmCEDuz6LqDFwYoCORIbbOokx7C8z1Xl7NeK/w06YarWKUNeH2JzpdoUuCvWWdo9uTh+Ox0wq5+jjgOqWl528uRypSM9OXpjW+2k+zAn7VEmvgp2rOEyj2TWk857DtvkFQe4W6U1U5i63hr47QKEgOUotPBqIprF2KnYh3P7O5BLXhgPIbV9GH4i62ftrhU9d2XDp2Gnarrlhyz5xuHkhrGOjKGf3uM79knCoBWpzAafyL1SeYsxLoTugrZ/5yGfvPvkWyq6eRP1fWzyJZibBRlNZNE56aiSdmz2GYuQw==
+  template:
+    metadata:
+      creationTimestamp: null
+      name: pred-llm-key
+      namespace: selfhost

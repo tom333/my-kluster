@@ -42,6 +42,14 @@ spec:
                   DB_PATH: /data/db.sqlite3
                   # LLM (décompo plats) → llama-swap in-cluster (ns localai, port 8080), ex-LocalAI.
                   LLM_BASE_URL: http://llama-swap.localai:8080/v1
+                  # Défaut du code = qwen3.5-9b (plus servi) + clé "sk-local" (refusée) :
+                  # la décompo était en panne. Strata respecte json_schema strict.
+                  LLM_MODEL: qwen4-35b-a3b
+                  LLM_API_KEY:
+                    valueFrom:
+                      secretKeyRef:
+                        name: pred-llm-key   # copie scellée de localai-api-key
+                        key: api-key
                 envFrom:
                   - secretRef:
                       name: pred-secrets   # SECRET_KEY (scellé)
