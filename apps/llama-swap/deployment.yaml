@@ -130,7 +130,21 @@ spec:
                 name: llama-swap
                 port:
                   name: http
+    # Ancien nom de LocalAI : pi, opencode, bancs et scripts continuent sans changement.
+    - host: localai.tgu.ovh
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: llama-swap
+                port:
+                  name: http
   tls:
     - hosts:
         - llm.tgu.ovh
       secretName: llm-tls
+    - hosts:
+        - localai.tgu.ovh
+      secretName: localai-tls

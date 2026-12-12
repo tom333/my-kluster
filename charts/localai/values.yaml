@@ -540,7 +540,8 @@ modelsConfigs:
     low_vram: true
 
 ingress:
-  enabled: true
+  # localai.tgu.ovh est servi par llama-swap depuis le 2026-12-12 (apps/llama-swap).
+  enabled: false
   className: nginx
   annotations:
     cert-manager.io/cluster-issuer: "letsencrypt-prod"
