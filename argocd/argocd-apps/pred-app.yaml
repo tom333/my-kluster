@@ -40,8 +40,8 @@ spec:
                   ALLOWED_HOSTS: pred.tgu.ovh
                   CSRF_TRUSTED_ORIGINS: https://pred.tgu.ovh
                   DB_PATH: /data/db.sqlite3
-                  # LLM (décompo plats) → LocalAI in-cluster (ns localai, port 8080).
-                  LLM_BASE_URL: http://localai.localai:8080/v1
+                  # LLM (décompo plats) → llama-swap in-cluster (ns localai, port 8080), ex-LocalAI.
+                  LLM_BASE_URL: http://llama-swap.localai:8080/v1
                 envFrom:
                   - secretRef:
                       name: pred-secrets   # SECRET_KEY (scellé)
