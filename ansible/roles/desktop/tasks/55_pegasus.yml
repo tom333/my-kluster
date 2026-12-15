@@ -103,7 +103,7 @@
   loop_control:
     label: "{{ item.nom }}"
 
-- name: Apps launch scripts (Brave, Jellyfin)
+- name: Apps launch scripts (Jellyfin)
   ansible.builtin.copy:
     dest: "/home/{{ ansible_user }}/Games/apps/{{ item.file }}"
     owner: "{{ ansible_user }}"
@@ -114,14 +114,19 @@
     # Plein écran d'emblée : Pegasus n'a aucune prise sur le rendu des programmes
     # qu'il lance, il se contente de les exécuter. C'est donc à chaque appli de
     # démarrer en plein écran. Les jeux, ES-DE et RetroArch le font seuls ;
-    # Brave et Jellyfin, non — d'où ces drapeaux.
+    # Jellyfin, non — d'où ce drapeau.
     # jellyfin `--tv` = interface « 10 pieds », navigable à la manette/télécommande.
-    - { file: "brave.sh", cmd: "brave-browser --start-fullscreen" }
     - { file: "jellyfin.sh", cmd: "jellyfinmediaplayer --tv --fullscreen" }
   loop_control:
     label: "{{ item.file }}"
 
-- name: Pegasus "Applications" collection (Brave + Jellyfin)
+# Brave retiré du menu (2026-12-15) ; le navigateur reste installé (30_brave.yml).
+- name: Remove Brave launcher from Pegasus
+  ansible.builtin.file:
+    path: "/home/{{ ansible_user }}/Games/apps/brave.sh"
+    state: absent
+
+- name: Pegasus "Applications" collection (Jellyfin)
   ansible.builtin.copy:
     dest: "/home/{{ ansible_user }}/Games/apps/metadata.pegasus.txt"
     owner: "{{ ansible_user }}"
@@ -130,9 +135,6 @@
     content: |
       collection: Applications
       launch: {file.path}
-
-      game: Brave (Web)
-      file: brave.sh
 
       game: Jellyfin
       file: jellyfin.sh

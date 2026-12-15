@@ -19,7 +19,7 @@
 # k8s-node-bootstrap, tâche 10_network) et un champ Client ID VIDE côté MikroTik.
 
 # --- Frontend / session (rôle desktop) ---
-desktop_frontend: pegasus          # UI canapé type Batocera (jeux PC + rétro + Brave + Jellyfin)
+desktop_frontend: pegasus          # UI canapé type Batocera (jeux PC + rétro + Jellyfin)
 desktop_autologin: false           # login mot de passe (nœud partagé/worker)
 desktop_screenlock: true           # i3lock + xss-lock à l'idle (light-locker retiré le 2026-08-21)
 
