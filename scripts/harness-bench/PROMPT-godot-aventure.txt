@@ -1,0 +1,32 @@
+Ce dossier est un petit projet Godot 4.8 (GDScript) QUI FONCTIONNE DEJA : « Les Hautes
+Brumes », un messager qui parcourt des collines avec sa lanterne. Ses 19 tests
+(`tests/unit/`) passent tous. Ne les casse pas.
+
+Ta tache est d'ETENDRE ce projet pour faire passer les six fichiers de
+`tests/extension/`, qui echouent actuellement.
+
+Le commentaire d'en-tete (lignes `##`) de chaque fichier de `tests/extension/` est
+le CONTRAT : il decrit les classes a creer ou a modifier, leur API publique et les
+regles exactes, chiffres compris. Lis-le en entier, puis lis les tests eux-memes.
+
+Commence par lire le code existant (`src/`) : respecte ses conventions (identifiants
+en francais, regles en logique pure dans des classes `RefCounted`, scenes produites
+par script) et appuie-toi sur son API plutot que la reecrire.
+
+Contraintes :
+- Ne modifie AUCUN fichier dans `tests/`, ni `.gutconfig.json`, ni `addons/`.
+- Ne casse aucun des 19 tests existants : ils sont la mesure de non-regression.
+- Organise le code comme tu le juges bon, dans le respect des chemins que le
+  contrat impose.
+
+Pour verifier ta progression, lance (les DEUX commandes, dans cet ordre : la
+premiere reconstruit le cache des classes globales, sans elle une `class_name`
+nouvelle reste inconnue) :
+
+  godot --headless --path . --import
+  godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=.gutconfig.json
+
+Pour un seul fichier : remplace `-gconfig=.gutconfig.json` par
+`-gconfig= -gtest=res://tests/extension/test_elements.gd -gexit`.
+
+Tu as termine quand le resume de GUT affiche 82 tests passants et aucun echec.

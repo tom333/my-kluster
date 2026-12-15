@@ -83,6 +83,19 @@ transcripts (~1,7 Mo) sont gitignorés et régénérés en relançant.
 `pytest` est pris à `/usr/bin/pytest` (surchargeable via `BENCH_PYTEST`) : le python
 de pyenv n'a pas le module.
 
+### Scénario `godot-aventure` (2026-12-15)
+
+Étendre un mini-jeu d'aventure 3D **Godot 4.8** original (« Les Hautes Brumes ») : six
+étages d'extension notés séparément (prairie feu/eau/vent, charmes à recharge, cuisine,
+sanglier à états, balises en scène avec `Area3D`, sauvegarde v2 + migration v1) plus la
+non-régression (19). Tests GUT sans fenêtre, lanceur `godot` (`--import` puis GUT, JUnit),
+binaire `BENCH_GODOT` (défaut `~/.local/bin/godot`). Solution de référence :
+`oracle-godot-aventure/` (82/82). Spec : `docs/superpowers/specs/2026-12-15-banc-godot-aventure-design.md`.
+
+```bash
+python3 bench.py --scenario godot-aventure --harness pi --model localai/qwen4-35b-a3b --runs 3 --timeout 1500
+```
+
 ## Ajouter un harnais
 
 Deux fonctions dans `bench.py`, puis une entrée dans `HARNESSES` :

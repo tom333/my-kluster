@@ -1,0 +1,4 @@
+{
+	"dirs": ["res://tests/unit", "res://tests/extension"],
+	"should_exit": true
+}

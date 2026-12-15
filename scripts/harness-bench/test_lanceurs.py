@@ -94,8 +94,30 @@ class TestArgv:
         argv = bench.LANCEURS["dart"][0]("/bin/dart", ())
         assert argv == ["/bin/dart", "test", "--reporter", "json"]
 
-    def test_les_deux_lanceurs_sont_declares(self):
-        assert set(bench.LANCEURS) == {"pytest", "dart"}
+    def test_les_lanceurs_sont_declares(self):
+        assert set(bench.LANCEURS) == {"pytest", "dart", "godot"}
+
+
+class TestAnalyseGodot:
+    """Le JUnit de GUT : un fichier GDScript qui ne s'analyse pas ne rend AUCUN cas."""
+
+    def _sortie(self, *statuts):
+        cas = "".join('<testcase name="t%d" status="%s"></testcase>' % (i, s) for i, s in enumerate(statuts))
+        return "bruit\n%s\n<testsuites>%s</testsuites>" % (bench.MARQUE_JUNIT, cas)
+
+    def test_compte_les_statuts(self):
+        assert bench._analyse_godot(self._sortie("pass", "fail", "pass", "risky")) == (2, 2, False)
+
+    def test_aucun_cas_est_une_collecte_ratee(self):
+        assert bench._analyse_godot(self._sortie()) == (0, 0, True)
+        assert bench._analyse_godot("SCRIPT ERROR: Parse Error") == (0, 0, True)
+
+    def test_cibles_en_fichiers_et_import_d_abord(self):
+        script = bench._argv_godot("godot", ["tests/unit/test_a.gd", "tests/extension/test_x.gd"])[2]
+        assert "-gtest=res://tests/unit/test_a.gd" in script
+        assert "-gtest=res://tests/extension/test_x.gd" in script
+        assert "-gdir" not in script
+        assert script.index("--import") < script.index("gut_cmdln.gd")
 
 
 class TestVerifieurAmorce:

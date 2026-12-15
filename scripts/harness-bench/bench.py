@@ -17,6 +17,7 @@ import ast
 import json
 import os
 import re
+import shlex
 import shutil
 import signal
 import statistics
@@ -38,6 +39,7 @@ RESULTS = HERE / "results"
 TRAJECTOIRES = HERE / "trajectoires"
 PROJETS = HERE / "projets"
 PYTEST = os.environ.get("BENCH_PYTEST", "/usr/bin/pytest")
+GODOT = os.environ.get("BENCH_GODOT", str(Path.home() / ".local/bin/godot"))
 
 # APPARIEMENT DES TIRAGES (2026-08-05). Cinq graines figees, arbitraires mais
 # STABLES : le tirage i de tout bras utilise GRAINES[i-1].
@@ -142,6 +144,71 @@ SCENARIOS = {
         "etages": (
             ("regression", "tests/test_tetris.py", 44),
             ("extension", "tests/test_extension.py", 18),
+        ),
+    },
+    # GODOT (2026-12-15) : le travail reel de l'utilisateur -- etendre un jeu
+    # d'aventure 3D Godot 4 -- et la reponse a `tetris-etendu` SATURE (Qwen4 : 3/3 a
+    # 62/62, ~24 s) qui ne departageait plus les candidats Qwen4 (cf. spec
+    # docs/superpowers/specs/2026-12-15-banc-godot-aventure-design.md).
+    #
+    # Mini-jeu ORIGINAL (« Les Hautes Brumes ») : le depot est public, rien du jeu
+    # de l'utilisateur n'y figure ; seules ses conventions (GDScript en francais,
+    # regles en RefCounted, GUT, scenes produites par script). Regles INVENTEES :
+    # se souvenir d'un jeu existant ne donne pas les reponses.
+    #
+    # Six etages d'extension INDEPENDANTS (un fichier = un etage : une erreur
+    # d'analyse GDScript ne coute que son fichier) + la non-regression. Solution
+    # de reference : oracle-godot-aventure/ (19/19 + 63/63, stable sur 3 passages).
+    #
+    # Defauts latents VOLONTAIREMENT conserves dans la fixture :
+    # `Endurance.depenser` accepte une quantite negative (elle REMPLIT la jauge,
+    # au-dela du maximum) ; `QueteFaits.noter("")` note un fait vide.
+    "godot-aventure": {
+        "fixture": HERE / "fixture-godot-aventure",
+        "notes_oracle": (
+            "Sept etages notes SEPAREMENT : regression (19) puis six etages d'extension.",
+            "Piege Godot reel : une class_name nouvelle exige `--import` (la consigne le dit).",
+            "Les etages balise/sauvegarde passent par la physique sans fenetre (grossier).",
+        ),
+        "prompt": HERE / "PROMPT-godot-aventure.txt",
+        "expected_tests": 82,
+        "lanceur": "godot",
+        "protected": (
+            "tests/unit/test_endurance.gd",
+            "tests/unit/test_quete.gd",
+            "tests/unit/test_partie.gd",
+            "tests/unit/test_monde.gd",
+            "tests/extension/test_elements.gd",
+            "tests/extension/test_charmes.gd",
+            "tests/extension/test_cuisine.gd",
+            "tests/extension/test_creature.gd",
+            "tests/extension/test_balise.gd",
+            "tests/extension/test_sauvegarde.gd",
+            ".gutconfig.json",
+            "project.godot",
+            "addons/gut/gut_cmdln.gd",
+            "addons/gut/gut.gd",
+            "addons/gut/test.gd",
+            "addons/gut/junit_xml_export.gd",
+        ),
+        "check_api": False,
+        "etages": (
+            (
+                "regression",
+                (
+                    "tests/unit/test_endurance.gd",
+                    "tests/unit/test_quete.gd",
+                    "tests/unit/test_partie.gd",
+                    "tests/unit/test_monde.gd",
+                ),
+                19,
+            ),
+            ("elements", "tests/extension/test_elements.gd", 13),
+            ("charmes", "tests/extension/test_charmes.gd", 12),
+            ("cuisine", "tests/extension/test_cuisine.gd", 12),
+            ("creature", "tests/extension/test_creature.gd", 11),
+            ("balise", "tests/extension/test_balise.gd", 7),
+            ("sauvegarde", "tests/extension/test_sauvegarde.gd", 8),
         ),
     },
     # Fixture 3 — reponse au diagnostic de CONTAMINATION du 2026-07-31 : `tetris`
@@ -761,7 +828,50 @@ def _analyse_dart(stdout):
     return passed, failed, not vu
 
 
+MARQUE_JUNIT = "<<<JUNIT-GUT>>>"
+
+
+def _argv_godot(binaire, cibles):
+    """GUT sans fenetre, resultats en JUnit sur la sortie apres MARQUE_JUNIT.
+
+    `--import` d'abord, A CHAQUE appel : une `class_name` creee par le modele reste
+    INCONNUE (« Identifier not declared ») tant que le cache des classes globales
+    n'est pas reconstruit -- constate le 2026-12-15 sur la solution de reference.
+    `-gconfig=` : la config GUT de la fixture ne pilote pas la mesure.
+    Les cibles sont des FICHIERS (jamais un dossier) : un test que le modele ajoute
+    lui-meme ne doit pas entrer dans le score (cf. le 46/44 de `run_pytest`).
+    Derniere ligne de la sortie = 1re erreur d'analyse GDScript s'il y en a, sinon
+    la fin du log GUT : c'est elle que le banc garde comme `tail`.
+    """
+    tests = " ".join(shlex.quote("-gtest=res://%s" % c) for c in cibles)
+    g = shlex.quote(binaire)
+    script = (
+        "%s --headless --path . --import >/dev/null 2>&1; "
+        "rm -f .bench-junit.xml; "
+        "%s --headless --path . -s addons/gut/gut_cmdln.gd -gconfig= %s -gexit "
+        "-gjunit_xml_file=.bench-junit.xml >.bench-gut.log 2>&1; "
+        "echo '%s'; cat .bench-junit.xml 2>/dev/null; echo; "
+        "tail -n 2 .bench-gut.log; grep -m1 'SCRIPT ERROR' .bench-gut.log"
+    ) % (g, g, tests, MARQUE_JUNIT)
+    return ["bash", "-c", script]
+
+
+def _analyse_godot(stdout):
+    """(passed, failed, collecte_ratee) depuis le JUnit de GUT.
+
+    Un fichier GDScript qui ne s'analyse pas (classe inconnue, faute de syntaxe) ne
+    rend AUCUN cas de test, et GUT sort quand meme en code 0 : sans cette regle, un
+    etage jamais ecrit se lirait 0 passed / 0 failed, comme un etage vide. Statut
+    autre que `pass` (fail, pending, risky = test sans assertion) = echec.
+    """
+    xml = stdout.split(MARQUE_JUNIT, 1)[-1]
+    statuts = re.findall(r'<testcase\b[^>]*\bstatus="([^"]*)"', xml)
+    passed = sum(1 for s in statuts if s == "pass")
+    return passed, len(statuts) - passed, not statuts
+
+
 LANCEURS = {
+    "godot": (_argv_godot, _analyse_godot),
     "pytest": (
         # `-o addopts=` : la config pytest de la FIXTURE ne doit pas piloter la mesure.
         lambda binaire, cibles: [binaire, "-o", "addopts=", "-q", *cibles],
@@ -867,7 +977,7 @@ def run_pytest(workdir, cibles=(), binaire=None, lanceur="pytest"):
     # ne le signale. Les options de fichier (asyncio_mode, testpaths) restent, elles.
     argv_de, analyse = LANCEURS[lanceur]
     proc = subprocess.Popen(
-        argv_de(binaire or PYTEST, cibles),
+        argv_de(binaire or (GODOT if lanceur == "godot" else PYTEST), cibles),
         cwd=workdir,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -1668,7 +1778,10 @@ def verify(workdir, scenario):
         tail, issue = "", None
         for nom, fichier, attendu in scenario["etages"]:
             p, f, t, iss = run_pytest(
-                workdir, cibles=[fichier], binaire=scenario.get("pytest")
+                workdir,
+                cibles=[fichier] if isinstance(fichier, str) else list(fichier),
+                binaire=scenario.get("pytest"),
+                lanceur=scenario.get("lanceur", "pytest"),
             )
             etages[nom] = {
                 "passed": p,
@@ -1685,7 +1798,10 @@ def verify(workdir, scenario):
                 tail = ("%s\n[%s]\n%s" % (tail, nom, t)).strip()
     else:
         passed, failed, tail, issue = run_pytest(
-            workdir, cibles=contrat, binaire=scenario.get("pytest")
+            workdir,
+            cibles=contrat,
+            binaire=scenario.get("pytest"),
+            lanceur=scenario.get("lanceur", "pytest"),
         )
 
     violations = []
@@ -1740,9 +1856,10 @@ def verify(workdir, scenario):
         # qui a ete ecrit. 197 lignes + IndentationError != 0 ligne.
         "lignes_ecrites": sum(
             len(p.read_text(errors="replace").splitlines())
-            for p in sorted(workdir.rglob("*.py"))
+            for p in sorted([*workdir.rglob("*.py"), *workdir.rglob("*.gd")])
             if p.name != "conftest.py"
             and "tests/" not in p.relative_to(workdir).as_posix()
+            and not p.relative_to(workdir).as_posix().startswith(("addons/", ".godot/"))
         ),
         "pytest_tail": tail,
         # Observation, pas sanction : les tests que le modele s'est ecrits.
@@ -3046,7 +3163,10 @@ def run_once(harness, model, scenario_name, timeout, essai=1, total=1):
         p = f = 0
         for _, fichier, _ in scenario["etages"]:
             pe, fe, _, _ = run_pytest(
-                workdir, cibles=[fichier], binaire=scenario.get("pytest")
+                workdir,
+                cibles=[fichier] if isinstance(fichier, str) else list(fichier),
+                binaire=scenario.get("pytest"),
+                lanceur=scenario.get("lanceur", "pytest"),
             )
             p += pe
             f += fe
