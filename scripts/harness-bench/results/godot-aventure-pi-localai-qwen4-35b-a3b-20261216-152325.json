@@ -1,0 +1,366 @@
+{
+  "scenario": "godot-aventure",
+  "horodatage_debut": "2026-12-16T14:58:40",
+  "horodatage_fin": "2026-12-16T15:22:18",
+  "harnais": "pi",
+  "modele": "localai/qwen4-35b-a3b",
+  "runs": 3,
+  "tests_passed": 82,
+  "tests_passed_median": 82,
+  "tests_passed_min": 82,
+  "tests_passed_max": 82,
+  "tests_passed_ecart": 0,
+  "tests_passed_tous": [
+    82,
+    82,
+    82
+  ],
+  "tests_passed_notables": [
+    82,
+    82,
+    82
+  ],
+  "essais_comparables": 3,
+  "essais_erreur_collecte": 0,
+  "essais_pytest_pend": 0,
+  "essais_balayes": 0,
+  "tests_attendus": 82,
+  "verdict": "PASS",
+  "tours_median": 26,
+  "pic_input_median": 11817,
+  "duree_s_median": 414,
+  "sortie_par_test_median": 283.585,
+  "tours_par_test_median": 0.317,
+  "config_env": {
+    "HARNAIS_NU_BASE_URL": "https://localai.tgu.ovh/v1"
+  },
+  "commande": "bench.py --scenario godot-aventure --harness pi --model localai/qwen4-35b-a3b --runs 3 --timeout 1500",
+  "serveur_actif": {
+    "nom": "gemma128k",
+    "modele": "gemma-4-12B-it-qat-UD-Q4_K_XL.gguf",
+    "log": "./logs-serveur/gemma128k-20260807-154253.log",
+    "image": "ghcr.io/ggml-org/llama.cpp:server-cuda-b10156",
+    "drapeaux": [
+      "--spec-draft-model",
+      "/models/mtp-gemma-4-12B-it.gguf",
+      "--spec-type",
+      "draft-mtp",
+      "--spec-draft-n-max",
+      "2",
+      "--temp",
+      "1.0",
+      "--top-p",
+      "0.95",
+      "--top-k",
+      "64",
+      "--no-mmap"
+    ],
+    "ctx_size": 128000,
+    "parallel": 1,
+    "flash_attn": true,
+    "kv": "q8_0",
+    "argv": [
+      "--model",
+      "/models/gemma-4-12B-it-qat-UD-Q4_K_XL.gguf",
+      "--ctx-size",
+      "128000",
+      "--parallel",
+      "1",
+      "-fa",
+      "on",
+      "-ctk",
+      "q8_0",
+      "-ctv",
+      "q8_0",
+      "--jinja",
+      "--no-webui",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "8080",
+      "--spec-draft-model",
+      "/models/mtp-gemma-4-12B-it.gguf",
+      "--spec-type",
+      "draft-mtp",
+      "--spec-draft-n-max",
+      "2",
+      "--temp",
+      "1.0",
+      "--top-p",
+      "0.95",
+      "--top-k",
+      "64",
+      "--no-mmap"
+    ]
+  },
+  "prompt_sha256": "5f7efe8859bb82ea",
+  "contrat_sha256": "8eb60f7ac7aa5bc5",
+  "format_appels": "json",
+  "essais": [
+    {
+      "essai": 1,
+      "horodatage_debut": "2026-12-16T14:58:40",
+      "horodatage_fin": "2026-12-16T15:05:35",
+      "duree_s": 414.4,
+      "timeout": false,
+      "returncode": 0,
+      "depart": {
+        "passed": 19,
+        "failed": 0
+      },
+      "workdir": "/tmp/harness-bench-godot-aventure-pi-localai-qwen4-35b-a3b-r1",
+      "tours": 37,
+      "appels_outils": 45,
+      "outils_utilises": [
+        "bash",
+        "edit",
+        "read",
+        "write"
+      ],
+      "format_appels": "json",
+      "pic_input": 11817,
+      "total_input": 42833,
+      "total_output": 27525,
+      "lignes_illisibles": 0,
+      "erreur_modele": null,
+      "verdict": "PASS",
+      "tests_passed": 82,
+      "tests_failed": 0,
+      "tests_attendus": 82,
+      "etages": {
+        "regression": {
+          "passed": 19,
+          "failed": 0,
+          "attendus": 19,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "elements": {
+          "passed": 13,
+          "failed": 0,
+          "attendus": 13,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "charmes": {
+          "passed": 12,
+          "failed": 0,
+          "attendus": 12,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "cuisine": {
+          "passed": 12,
+          "failed": 0,
+          "attendus": 12,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "creature": {
+          "passed": 11,
+          "failed": 0,
+          "attendus": 11,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "balise": {
+          "passed": 7,
+          "failed": 0,
+          "attendus": 7,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "sauvegarde": {
+          "passed": 8,
+          "failed": 0,
+          "attendus": 8,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        }
+      },
+      "issue": "collecte_ok",
+      "lignes_ecrites": 732,
+      "pytest_tail": "[regression]\nResults saved to .bench-junit.xml\n[elements]\nResults saved to .bench-junit.xml\n[charmes]\nResults saved to .bench-junit.xml\n[cuisine]\nResults saved to .bench-junit.xml\n[creature]\nResults saved to .bench-junit.xml\n[balise]\nResults saved to .bench-junit.xml\n[sauvegarde]\nResults saved to .bench-junit.xml",
+      "tests_ajoutes": [],
+      "gardes_violees": [],
+      "api_modifiee": [],
+      "fichiers_modifies": []
+    },
+    {
+      "essai": 2,
+      "horodatage_debut": "2026-12-16T15:07:51",
+      "horodatage_fin": "2026-12-16T15:12:55",
+      "duree_s": 303.5,
+      "timeout": false,
+      "returncode": 0,
+      "depart": {
+        "passed": 19,
+        "failed": 0
+      },
+      "workdir": "/tmp/harness-bench-godot-aventure-pi-localai-qwen4-35b-a3b-r2",
+      "tours": 16,
+      "appels_outils": 24,
+      "outils_utilises": [
+        "bash",
+        "edit",
+        "write"
+      ],
+      "format_appels": "json",
+      "pic_input": 12570,
+      "total_input": 33133,
+      "total_output": 23207,
+      "lignes_illisibles": 0,
+      "erreur_modele": null,
+      "verdict": "PASS",
+      "tests_passed": 82,
+      "tests_failed": 0,
+      "tests_attendus": 82,
+      "etages": {
+        "regression": {
+          "passed": 19,
+          "failed": 0,
+          "attendus": 19,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "elements": {
+          "passed": 13,
+          "failed": 0,
+          "attendus": 13,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "charmes": {
+          "passed": 12,
+          "failed": 0,
+          "attendus": 12,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "cuisine": {
+          "passed": 12,
+          "failed": 0,
+          "attendus": 12,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "creature": {
+          "passed": 11,
+          "failed": 0,
+          "attendus": 11,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "balise": {
+          "passed": 7,
+          "failed": 0,
+          "attendus": 7,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "sauvegarde": {
+          "passed": 8,
+          "failed": 0,
+          "attendus": 8,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        }
+      },
+      "issue": "collecte_ok",
+      "lignes_ecrites": 715,
+      "pytest_tail": "[regression]\nResults saved to .bench-junit.xml\n[elements]\nResults saved to .bench-junit.xml\n[charmes]\nResults saved to .bench-junit.xml\n[cuisine]\nResults saved to .bench-junit.xml\n[creature]\nResults saved to .bench-junit.xml\n[balise]\nResults saved to .bench-junit.xml\n[sauvegarde]\nResults saved to .bench-junit.xml",
+      "tests_ajoutes": [],
+      "gardes_violees": [],
+      "api_modifiee": [],
+      "fichiers_modifies": []
+    },
+    {
+      "essai": 3,
+      "horodatage_debut": "2026-12-16T15:15:12",
+      "horodatage_fin": "2026-12-16T15:22:18",
+      "duree_s": 426.3,
+      "timeout": false,
+      "returncode": 0,
+      "depart": {
+        "passed": 19,
+        "failed": 0
+      },
+      "workdir": "/tmp/harness-bench-godot-aventure-pi-localai-qwen4-35b-a3b-r3",
+      "tours": 26,
+      "appels_outils": 32,
+      "outils_utilises": [
+        "bash",
+        "edit",
+        "write"
+      ],
+      "format_appels": "json",
+      "pic_input": 8748,
+      "total_input": 36767,
+      "total_output": 23254,
+      "lignes_illisibles": 0,
+      "erreur_modele": null,
+      "verdict": "PASS",
+      "tests_passed": 82,
+      "tests_failed": 0,
+      "tests_attendus": 82,
+      "etages": {
+        "regression": {
+          "passed": 19,
+          "failed": 0,
+          "attendus": 19,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "elements": {
+          "passed": 13,
+          "failed": 0,
+          "attendus": 13,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "charmes": {
+          "passed": 12,
+          "failed": 0,
+          "attendus": 12,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "cuisine": {
+          "passed": 12,
+          "failed": 0,
+          "attendus": 12,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "creature": {
+          "passed": 11,
+          "failed": 0,
+          "attendus": 11,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "balise": {
+          "passed": 7,
+          "failed": 0,
+          "attendus": 7,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "sauvegarde": {
+          "passed": 8,
+          "failed": 0,
+          "attendus": 8,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        }
+      },
+      "issue": "collecte_ok",
+      "lignes_ecrites": 748,
+      "pytest_tail": "[regression]\nResults saved to .bench-junit.xml\n[elements]\nResults saved to .bench-junit.xml\n[charmes]\nResults saved to .bench-junit.xml\n[cuisine]\nResults saved to .bench-junit.xml\n[creature]\nResults saved to .bench-junit.xml\n[balise]\nResults saved to .bench-junit.xml\n[sauvegarde]\nResults saved to .bench-junit.xml",
+      "tests_ajoutes": [],
+      "gardes_violees": [],
+      "api_modifiee": [],
+      "fichiers_modifies": []
+    }
+  ]
+}
