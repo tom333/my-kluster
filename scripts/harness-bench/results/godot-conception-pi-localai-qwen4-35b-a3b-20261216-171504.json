@@ -1,0 +1,492 @@
+{
+  "scenario": "godot-conception",
+  "horodatage_debut": "2026-12-16T15:56:39",
+  "horodatage_fin": "2026-12-16T17:11:04",
+  "harnais": "pi",
+  "modele": "localai/qwen4-35b-a3b",
+  "runs": 3,
+  "tests_passed": 4,
+  "tests_passed_median": 4,
+  "tests_passed_min": 2,
+  "tests_passed_max": 4,
+  "tests_passed_ecart": 2,
+  "tests_passed_tous": [
+    2,
+    4,
+    4
+  ],
+  "tests_passed_notables": [
+    2,
+    4,
+    4
+  ],
+  "essais_comparables": 3,
+  "essais_erreur_collecte": 0,
+  "essais_pytest_pend": 0,
+  "essais_balayes": 0,
+  "tests_attendus": 4,
+  "verdict": "PASS",
+  "tours_median": 39,
+  "pic_input_median": 14072,
+  "duree_s_median": 998,
+  "sortie_par_test_median": 16988.5,
+  "tours_par_test_median": 13.5,
+  "config_env": {
+    "HARNAIS_NU_BASE_URL": "https://localai.tgu.ovh/v1"
+  },
+  "commande": "bench.py --scenario godot-conception --harness pi --model localai/qwen4-35b-a3b --runs 3 --timeout 2400",
+  "serveur_actif": {
+    "nom": "gemma128k",
+    "modele": "gemma-4-12B-it-qat-UD-Q4_K_XL.gguf",
+    "log": "./logs-serveur/gemma128k-20260807-154253.log",
+    "image": "ghcr.io/ggml-org/llama.cpp:server-cuda-b10156",
+    "drapeaux": [
+      "--spec-draft-model",
+      "/models/mtp-gemma-4-12B-it.gguf",
+      "--spec-type",
+      "draft-mtp",
+      "--spec-draft-n-max",
+      "2",
+      "--temp",
+      "1.0",
+      "--top-p",
+      "0.95",
+      "--top-k",
+      "64",
+      "--no-mmap"
+    ],
+    "ctx_size": 128000,
+    "parallel": 1,
+    "flash_attn": true,
+    "kv": "q8_0",
+    "argv": [
+      "--model",
+      "/models/gemma-4-12B-it-qat-UD-Q4_K_XL.gguf",
+      "--ctx-size",
+      "128000",
+      "--parallel",
+      "1",
+      "-fa",
+      "on",
+      "-ctk",
+      "q8_0",
+      "-ctv",
+      "q8_0",
+      "--jinja",
+      "--no-webui",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "8080",
+      "--spec-draft-model",
+      "/models/mtp-gemma-4-12B-it.gguf",
+      "--spec-type",
+      "draft-mtp",
+      "--spec-draft-n-max",
+      "2",
+      "--temp",
+      "1.0",
+      "--top-p",
+      "0.95",
+      "--top-k",
+      "64",
+      "--no-mmap"
+    ]
+  },
+  "prompt_sha256": "0639d52eb4bcfcaf",
+  "contrat_sha256": "f0557d7dd1440631",
+  "format_appels": "xml",
+  "essais": [
+    {
+      "essai": 1,
+      "horodatage_debut": "2026-12-16T15:56:39",
+      "horodatage_fin": "2026-12-16T16:36:39",
+      "duree_s": 2400.2,
+      "timeout": true,
+      "returncode": -1,
+      "depart": {
+        "passed": 0,
+        "failed": 0
+      },
+      "workdir": "/tmp/harness-bench-godot-conception-pi-localai-qwen4-35b-a3b-r1",
+      "tours": 27,
+      "appels_outils": 28,
+      "outils_utilises": [
+        "bash",
+        "edit",
+        "read",
+        "write"
+      ],
+      "format_appels": "json",
+      "pic_input": 12421,
+      "total_input": 39213,
+      "total_output": 33977,
+      "lignes_illisibles": 0,
+      "erreur_modele": null,
+      "verdict": "FAIL",
+      "tests_passed": 2,
+      "tests_failed": 2,
+      "tests_attendus": 4,
+      "etages": {
+        "regression": {
+          "passed": 15,
+          "failed": 4,
+          "attendus": 19,
+          "issue": "collecte_ok",
+          "verdict": "FAIL"
+        },
+        "tests_agent": {
+          "passed": 49,
+          "failed": 9,
+          "attendus": 58,
+          "issue": "collecte_ok",
+          "verdict": "FAIL",
+          "fichiers": [
+            "tests/monde/test_balises.gd",
+            "tests/regles/test_charmes.gd",
+            "tests/regles/test_partie_v2.gd",
+            "tests/regles/test_prairie.gd",
+            "tests/regles/test_sanglier.gd"
+          ]
+        },
+        "acceptation_balises": {
+          "passed": 10,
+          "failed": 1,
+          "attendus": 11,
+          "issue": "collecte_ok",
+          "verdict": "FAIL"
+        },
+        "acceptation_charmes": {
+          "passed": 12,
+          "failed": 0,
+          "attendus": 12,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "acceptation_prairie": {
+          "passed": 14,
+          "failed": 0,
+          "attendus": 14,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "acceptation_sanglier": {
+          "passed": 10,
+          "failed": 1,
+          "attendus": 11,
+          "issue": "collecte_ok",
+          "verdict": "FAIL"
+        },
+        "acceptation": {
+          "passed": 46,
+          "failed": 2,
+          "attendus": 48,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "tests_sur_reference": {
+          "passed": 53,
+          "failed": 5,
+          "attendus": 58,
+          "issue": "collecte_ok",
+          "verdict": "FAIL"
+        },
+        "mutation": {
+          "passed": 15,
+          "failed": 2,
+          "attendus": 17,
+          "issue": "collecte_ok",
+          "verdict": "PASS",
+          "survivants": [
+            "sanglier-deux-coups-endorment",
+            "balise-plusieurs-fois"
+          ],
+          "avortes": []
+        },
+        "mesures": {
+          "verdict": "INFO",
+          "lignes": 343,
+          "fonctions_publiques": 22,
+          "plus_longue_fonction": 25,
+          "imbrication_max": 4,
+          "lignes_sur_reference": 1.23,
+          "reference": {
+            "lignes": 278,
+            "fonctions_publiques": 18,
+            "plus_longue_fonction": 33,
+            "imbrication_max": 4
+          },
+          "regles_hors_refcounted": []
+        }
+      },
+      "issue": "collecte_ok",
+      "lignes_ecrites": 629,
+      "pytest_tail": "[regression] 15/19\n[tests_agent] 49/58\n[acceptation_balises] 10/11\n[acceptation_sanglier] 10/11\n[tests_sur_reference] 53/58",
+      "tests_ajoutes": [],
+      "gardes_violees": [],
+      "api_modifiee": [],
+      "fichiers_modifies": []
+    },
+    {
+      "essai": 2,
+      "horodatage_debut": "2026-12-16T16:40:44",
+      "horodatage_fin": "2026-12-16T16:50:30",
+      "duree_s": 586.1,
+      "timeout": false,
+      "returncode": 0,
+      "depart": {
+        "passed": 0,
+        "failed": 0
+      },
+      "workdir": "/tmp/harness-bench-godot-conception-pi-localai-qwen4-35b-a3b-r2",
+      "tours": 39,
+      "appels_outils": 44,
+      "outils_utilises": [
+        "bash",
+        "edit",
+        "read",
+        "write"
+      ],
+      "format_appels": "xml",
+      "pic_input": 15401,
+      "total_input": 47001,
+      "total_output": 48764,
+      "lignes_illisibles": 0,
+      "erreur_modele": null,
+      "verdict": "PASS",
+      "tests_passed": 4,
+      "tests_failed": 0,
+      "tests_attendus": 4,
+      "etages": {
+        "regression": {
+          "passed": 19,
+          "failed": 0,
+          "attendus": 19,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "tests_agent": {
+          "passed": 66,
+          "failed": 0,
+          "attendus": 66,
+          "issue": "collecte_ok",
+          "verdict": "PASS",
+          "fichiers": [
+            "tests/test_balise.gd",
+            "tests/test_charmes.gd",
+            "tests/test_partie2.gd",
+            "tests/test_prairie.gd",
+            "tests/test_sanglier.gd"
+          ]
+        },
+        "acceptation_balises": {
+          "passed": 11,
+          "failed": 0,
+          "attendus": 11,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "acceptation_charmes": {
+          "passed": 12,
+          "failed": 0,
+          "attendus": 12,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "acceptation_prairie": {
+          "passed": 14,
+          "failed": 0,
+          "attendus": 14,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "acceptation_sanglier": {
+          "passed": 9,
+          "failed": 2,
+          "attendus": 11,
+          "issue": "collecte_ok",
+          "verdict": "FAIL"
+        },
+        "acceptation": {
+          "passed": 46,
+          "failed": 2,
+          "attendus": 48,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "tests_sur_reference": {
+          "passed": 64,
+          "failed": 2,
+          "attendus": 66,
+          "issue": "collecte_ok",
+          "verdict": "FAIL"
+        },
+        "mutation": {
+          "passed": 15,
+          "failed": 2,
+          "attendus": 17,
+          "issue": "collecte_ok",
+          "verdict": "PASS",
+          "survivants": [
+            "sanglier-charge-sans-delai",
+            "partie-prairie-sans-compteurs"
+          ],
+          "avortes": []
+        },
+        "mesures": {
+          "verdict": "INFO",
+          "lignes": 346,
+          "fonctions_publiques": 19,
+          "plus_longue_fonction": 31,
+          "imbrication_max": 4,
+          "lignes_sur_reference": 1.24,
+          "reference": {
+            "lignes": 278,
+            "fonctions_publiques": 18,
+            "plus_longue_fonction": 33,
+            "imbrication_max": 4
+          },
+          "regles_hors_refcounted": []
+        }
+      },
+      "issue": "collecte_ok",
+      "lignes_ecrites": 611,
+      "pytest_tail": "[acceptation_sanglier] 9/11\n[tests_sur_reference] 64/66",
+      "tests_ajoutes": [],
+      "gardes_violees": [],
+      "api_modifiee": [],
+      "fichiers_modifies": []
+    },
+    {
+      "essai": 3,
+      "horodatage_debut": "2026-12-16T16:54:27",
+      "horodatage_fin": "2026-12-16T17:11:04",
+      "duree_s": 997.7,
+      "timeout": false,
+      "returncode": 0,
+      "depart": {
+        "passed": 0,
+        "failed": 0
+      },
+      "workdir": "/tmp/harness-bench-godot-conception-pi-localai-qwen4-35b-a3b-r3",
+      "tours": 54,
+      "appels_outils": 68,
+      "outils_utilises": [
+        "bash",
+        "edit",
+        "read",
+        "write"
+      ],
+      "format_appels": "xml",
+      "pic_input": 14072,
+      "total_input": 72233,
+      "total_output": 86011,
+      "lignes_illisibles": 0,
+      "erreur_modele": null,
+      "verdict": "PASS",
+      "tests_passed": 4,
+      "tests_failed": 0,
+      "tests_attendus": 4,
+      "etages": {
+        "regression": {
+          "passed": 19,
+          "failed": 0,
+          "attendus": 19,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "tests_agent": {
+          "passed": 58,
+          "failed": 0,
+          "attendus": 58,
+          "issue": "collecte_ok",
+          "verdict": "PASS",
+          "fichiers": [
+            "tests/test_balise.gd",
+            "tests/test_charmes.gd",
+            "tests/test_monde_balises.gd",
+            "tests/test_partie_v2.gd",
+            "tests/test_prairie.gd",
+            "tests/test_sanglier.gd"
+          ]
+        },
+        "acceptation_balises": {
+          "passed": 11,
+          "failed": 0,
+          "attendus": 11,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "acceptation_charmes": {
+          "passed": 12,
+          "failed": 0,
+          "attendus": 12,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "acceptation_prairie": {
+          "passed": 14,
+          "failed": 0,
+          "attendus": 14,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "acceptation_sanglier": {
+          "passed": 11,
+          "failed": 0,
+          "attendus": 11,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "acceptation": {
+          "passed": 48,
+          "failed": 0,
+          "attendus": 48,
+          "issue": "collecte_ok",
+          "verdict": "PASS"
+        },
+        "tests_sur_reference": {
+          "passed": 53,
+          "failed": 5,
+          "attendus": 58,
+          "issue": "collecte_ok",
+          "verdict": "FAIL"
+        },
+        "mutation": {
+          "passed": 15,
+          "failed": 2,
+          "attendus": 17,
+          "issue": "collecte_ok",
+          "verdict": "PASS",
+          "survivants": [
+            "partie-prairie-sans-compteurs",
+            "balise-plusieurs-fois"
+          ],
+          "avortes": []
+        },
+        "mesures": {
+          "verdict": "INFO",
+          "lignes": 325,
+          "fonctions_publiques": 20,
+          "plus_longue_fonction": 32,
+          "imbrication_max": 4,
+          "lignes_sur_reference": 1.17,
+          "reference": {
+            "lignes": 278,
+            "fonctions_publiques": 18,
+            "plus_longue_fonction": 33,
+            "imbrication_max": 4
+          },
+          "regles_hors_refcounted": []
+        }
+      },
+      "issue": "collecte_ok",
+      "lignes_ecrites": 590,
+      "pytest_tail": "[tests_sur_reference] 53/58",
+      "tests_ajoutes": [],
+      "gardes_violees": [],
+      "api_modifiee": [],
+      "fichiers_modifies": []
+    }
+  ]
+}
