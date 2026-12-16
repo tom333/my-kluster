@@ -1,0 +1,27 @@
+Ce dossier est un petit projet Godot 4.8 (GDScript) QUI FONCTIONNE DEJA : « Les Hautes
+Brumes », un messager qui parcourt des collines avec sa lanterne. Ses 19 tests
+(`tests/unit/`) passent tous. Ne les casse pas.
+
+Ta tache : realiser l'extension decrite dans `CAHIER.md`. Lis-le en entier. Il dit ce
+que le joueur doit vivre, l'interface imposee (noms, chemins, signatures) et les
+exigences techniques (TDD, KISS, YAGNI, conventions du projet). Tout ce qu'il ne fixe
+pas est a toi de le concevoir.
+
+Commence par lire le code existant (`src/`) : respecte ses conventions et appuie-toi
+sur son API plutot que la reecrire.
+
+Contraintes :
+- Ne modifie ni `CAHIER.md`, ni `tests/unit/`, ni `.gutconfig.json`, ni `addons/`.
+- Ecris tes propres tests GUT sous `tests/` (hors `tests/unit/`).
+
+Pour lancer les tests (les DEUX commandes, dans cet ordre : la premiere reconstruit le
+cache des classes globales, sans elle une `class_name` nouvelle reste inconnue) :
+
+  godot --headless --path . --import
+  godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=.gutconfig.json
+
+Pour un seul fichier : remplace `-gconfig=.gutconfig.json` par
+`-gconfig= -gtest=res://tests/<chemin>.gd -gexit`.
+
+Tu as termine quand tout le cahier est realise, et que tous les tests (les 19
+existants et les tiens) passent.

@@ -96,6 +96,32 @@ binaire `BENCH_GODOT` (défaut `~/.local/bin/godot`). Solution de référence :
 python3 bench.py --scenario godot-aventure --harness pi --model localai/qwen4-35b-a3b --runs 3 --timeout 1500
 ```
 
+Saturé dès le calibrage (Qwen4 3/3 à 82/82) : les contrats chiffrés et les tests visibles
+mesurent la persévérance, pas la conception.
+
+### Scénario `godot-conception` (2026-12-16)
+
+Même projet de départ, **aucun test fourni** : un `CAHIER.md` en prose (les 4 fonctionnalités
+vues par le joueur, une interface figée minimale, les exigences TDD/KISS/YAGNI). L'agent
+conçoit et écrit ses propres tests. Verdict = 4 axes, 1 point chacun :
+
+| Axe | Mesure | Seuil |
+|---|---|---|
+| `acceptation` | 48 tests cachés (`cache-godot-conception/acceptation/`), déposés dans `tests/_acceptation/` à la notation | ≥ 90 % |
+| `mutation` | tests de l'agent rejoués sur la référence puis sur 17 mutants (`mutants.json`) ; tué = un test vert sur la référence échoue | ≥ 70 % |
+| `regression` | les 19 tests `tests/unit/` | 19/19 |
+| `tests_agent` | ses tests sur son propre code | tous verts |
+
+`tests_sur_reference` (ses tests qui passent sur la référence) et `mesures` (lignes,
+fonctions publiques, plus longue fonction, imbrication, rapport à la référence) sont des
+relevés. Notation ~4 min (18 projets importés par Godot). Contrôle de l'instrument
+(2026-12-16) : référence + tests d'acceptation = 4/4 et 17/17 ; tests du sanglier seuls =
+ses 3 mutants exactement ; fixture nue = 1/4.
+
+```bash
+python3 bench.py --scenario godot-conception --harness pi --model localai/qwen4-35b-a3b --runs 3 --timeout 2400
+```
+
 ## Ajouter un harnais
 
 Deux fonctions dans `bench.py`, puis une entrée dans `HARNESSES` :

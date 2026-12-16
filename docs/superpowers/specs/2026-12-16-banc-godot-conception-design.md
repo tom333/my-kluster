@@ -88,7 +88,7 @@ sauvegarde, organisation des fichiers, comportement aux bords non mentionnés.
 Verdict provisoire (à fixer au calibrage) : PASS si acceptation ≥ 90 %, score de mutation ≥ 70 %,
 non-régression 19/19 et tests de l'agent tous verts sur son propre code.
 
-### 4.1 Mutants (dérivés de `oracle-godot-aventure/`, un fichier remplacé chacun)
+### 4.1 Mutants (remplacements textuels dans `cache-godot-conception/reference/` = `oracle-godot-aventure/` allégée de la cuisine et des API non demandées ; liste : `mutants.json`, un fichier remplacé chacun)
 
 Prairie : propagation en diagonale ; pas de saut sous le vent ; saut à travers la roche ; feu qui brûle 1 pas ;
 séchage en 2 pas ; mise à jour non simultanée. Charmes : recharge ignorée ; étincelle sans effet du souffle ;
@@ -106,7 +106,8 @@ caché (contrôle de l'instrument).
 ## 5. Calibrage
 
 1. Référence : 100 % aux tests cachés.
-2. Témoin de qualité de tests : référence + tests visibles de `godot-aventure` adaptés à l'interface figée → doit
+2. *(Implémentation : le témoin retenu est la suite d'acceptation cachée elle-même, rejouée comme tests de l'agent ; mesuré 17/17 le 2026-12-16.)*
+   2. Témoin de qualité de tests : référence + tests visibles de `godot-aventure` adaptés à l'interface figée → doit
    tuer ≥ 80 % des mutants (les mutants sont détectables).
 3. Qwen4 sous `pi`, 3 essais, timeout 2 400 s : ne doit pas être à 100 % sur les deux axes de verdict à la fois.
    Sinon : durcir le cahier (moins de chiffres) ou ajouter des mutants plus fins.

@@ -120,6 +120,47 @@ class TestAnalyseGodot:
         assert script.index("--import") < script.index("gut_cmdln.gd")
 
 
+class TestGodotConception:
+    """Les décisions du correcteur `godot-conception` qui fausseraient le score sans bruit.
+
+    Le chemin complet (Godot, ~4 min) a été contrôlé à la main le 2026-12-16 :
+    référence + tests d'acceptation comme tests de l'agent = 4/4 et 17/17 mutants ;
+    les seuls tests du sanglier = exactement ses 3 mutants ; fixture nue = 1/4.
+    """
+
+    def test_chaque_mutant_s_applique_une_fois_sur_la_reference(self):
+        cache = bench.SCENARIOS["godot-conception"]["cache"]
+        for m in json.loads((cache / "mutants.json").read_text()):
+            texte = (cache / "reference" / m["fichier"]).read_text()
+            for avant, _ in m["remplacements"]:
+                assert texte.count(avant) == 1, m["nom"]
+
+    def test_tests_de_l_agent_sans_unit_ni_acceptation(self, tmp_path):
+        for rel in ("unit/test_a.gd", "_acceptation/test_b.gd", "test_c.gd", "regles/test_d.gd", "regles/aide.gd"):
+            (tmp_path / "tests" / rel).parent.mkdir(parents=True, exist_ok=True)
+            (tmp_path / "tests" / rel).write_text("")
+        assert bench._tests_de_l_agent(tmp_path) == ["tests/regles/test_d.gd", "tests/test_c.gd"]
+
+    def test_denominateur_compte_les_tests_ecrits_meme_illisibles(self, tmp_path):
+        """Un fichier qui ne s'analyse pas ne rend aucun cas GUT : il doit quand même
+        peser dans le dénominateur, sinon l'axe passe sans lui."""
+        (tmp_path / "a.gd").write_text("func test_un():\n\tpass\nfunc test_deux():\n\tpass\nfunc aide():\n\tpass\n")
+        (tmp_path / "b.gd").write_text("func test_casse(:\n")
+        assert bench._nb_tests(tmp_path, ["a.gd", "b.gd"]) == 3
+        fixture = bench.SCENARIOS["godot-conception"]["fixture"]
+        unit = [r for r in bench.SCENARIOS["godot-conception"]["protected"] if r.startswith("tests/unit/")]
+        assert bench._nb_tests(fixture, unit) == 19
+
+    def test_mesures_kiss(self, tmp_path):
+        f = tmp_path / "a.gd"
+        f.write_text(
+            "class_name A\n## doc\n\nfunc publique() -> void:\n\tif x:\n\t\tfor i in 3:\n\t\t\tpass\n"
+            "\nfunc _privee() -> void:\n\tpass\n\nstatic func usine() -> A:\n\treturn null\n"
+        )
+        m = bench._mesures_gd([f])
+        assert m == {"lignes": 9, "fonctions_publiques": 2, "plus_longue_fonction": 3, "imbrication_max": 2}
+
+
 class TestVerifieurAmorce:
     """L'oracle d'AMORCE DE PROJET : trois assertions, deux mécaniques, une heuristique.
 

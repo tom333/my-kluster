@@ -211,6 +211,39 @@ SCENARIOS = {
             ("sauvegarde", "tests/extension/test_sauvegarde.gd", 8),
         ),
     },
+    # Suite de `godot-aventure` (sature : Qwen4 3/3 a 82/82). Meme projet de depart,
+    # mais AUCUN test fourni : un cahier en prose (fixture/CAHIER.md) et une
+    # interface figee. L'agent concoit, ecrit ses tests (TDD), code. Notation par
+    # tests CACHES (cache-godot-conception/acceptation, deposes a la notation) et
+    # par MUTANTS de la reference (ses tests doivent les tuer). Spec :
+    # docs/superpowers/specs/2026-12-16-banc-godot-conception-design.md.
+    "godot-conception": {
+        "fixture": HERE / "fixture-godot-conception",
+        "notes_oracle": (
+            "4 axes = le verdict : acceptation cachee >= 90 %, mutation >= 70 %,",
+            "regression 19/19, tests de l'agent verts. `mesures` = KISS/YAGNI, releve seul.",
+        ),
+        "prompt": HERE / "PROMPT-godot-conception.txt",
+        "expected_tests": 4,
+        "lanceur": "godot",
+        "verifieur": "godot-conception",
+        # Contrat cache : entre dans l'empreinte (cf. _sha_contrat).
+        "cache": HERE / "cache-godot-conception",
+        "protected": (
+            "CAHIER.md",
+            "tests/unit/test_endurance.gd",
+            "tests/unit/test_quete.gd",
+            "tests/unit/test_partie.gd",
+            "tests/unit/test_monde.gd",
+            ".gutconfig.json",
+            "project.godot",
+            "addons/gut/gut_cmdln.gd",
+            "addons/gut/gut.gd",
+            "addons/gut/test.gd",
+            "addons/gut/junit_xml_export.gd",
+        ),
+        "check_api": False,
+    },
     # Fixture 3 — reponse au diagnostic de CONTAMINATION du 2026-07-31 : `tetris`
     # (44/44 partout) et `repair` (19/19 partout) sont des exercices canoniques,
     # ecrits des milliers de fois, donc on y mesure en partie la RESTITUTION et non
@@ -751,6 +784,12 @@ def _sha_contrat(nom_scenario):
             h.update(Path(sc["oracle"]).read_bytes())
         except OSError:
             pass
+    # Meme raison pour un contrat CACHE en dossier (godot-conception).
+    if sc.get("cache"):
+        for f in sorted(Path(sc["cache"]).rglob("*")):
+            if f.is_file():
+                h.update(f.relative_to(sc["cache"]).as_posix().encode("utf-8"))
+                h.update(f.read_bytes())
     for rel in sorted(sc["protected"]):
         chemin = Path(sc["fixture"]) / rel
         try:
@@ -1740,7 +1779,218 @@ def _verifie_crepuscule_mmo(workdir, scenario):
     return passed, failed, "\n".join(notes), ISSUE_OK, etages
 
 
+# --- godot-conception : cahier ouvert, tests caches, mutants --------------
+#
+# Spec : docs/superpowers/specs/2026-12-16-banc-godot-conception-design.md.
+# L'agent recoit un cahier en prose et une interface figee, pas de tests : il
+# concoit et teste lui-meme. On note quatre axes (le verdict) et on releve des
+# mesures KISS/YAGNI (sans effet sur le verdict).
+
+SEUIL_ACCEPTATION = 0.90
+SEUIL_MUTATION = 0.70
+
+
+def _cas_godot(workdir, cibles):
+    """{(fichier, test): statut GUT} pour `cibles` ; {} si rien n'a tourne."""
+    proc = subprocess.Popen(
+        _argv_godot(GODOT, cibles),
+        cwd=workdir,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        start_new_session=True,
+    )
+    try:
+        stdout, _ = proc.communicate(timeout=TIMEOUT_SUITE)
+    except subprocess.TimeoutExpired:
+        _tuer_groupe(proc)
+        proc.communicate()
+        return {}
+    xml = (stdout or "").split(MARQUE_JUNIT, 1)[-1]
+    return {
+        (classe, nom): statut
+        for nom, statut, classe in re.findall(
+            r'<testcase name="([^"]*)" assertions="[^"]*" status="([^"]*)" classname="([^"]*)"',
+            xml,
+        )
+    }
+
+
+def _tests_de_l_agent(workdir):
+    """Les fichiers de test GUT de l'agent : tests/**/test_*.gd hors unit/ et _acceptation/."""
+    racine = Path(workdir) / "tests"
+    return sorted(
+        p.relative_to(workdir).as_posix()
+        for p in racine.rglob("test_*.gd")
+        if p.relative_to(racine).parts[0] not in ("unit", "_acceptation")
+    )
+
+
+def _espace_de_reference(workdir, fixture, cache, dest, mutant=None):
+    """fixture + solution de reference (+ mutant) + le dossier tests/ de l'agent."""
+    shutil.copytree(fixture, dest, ignore=shutil.ignore_patterns(".godot"))
+    shutil.copytree(cache / "reference", dest, dirs_exist_ok=True)
+    shutil.copytree(
+        Path(workdir) / "tests",
+        dest / "tests",
+        dirs_exist_ok=True,
+        ignore=lambda d, noms: [n for n in noms if n in ("unit", "_acceptation")],
+    )
+    if mutant:
+        chemin = dest / mutant["fichier"]
+        texte = chemin.read_text()
+        for avant, apres in mutant["remplacements"]:
+            if texte.count(avant) != 1:
+                raise ValueError("mutant %s : motif absent ou ambigu" % mutant["nom"])
+            texte = texte.replace(avant, apres)
+        chemin.write_text(texte)
+
+
+def _nb_tests(racine, fichiers):
+    """Nombre de `func test_` ecrites dans ces fichiers GDScript."""
+    return sum(
+        len(re.findall(r"^func test_", (Path(racine) / f).read_text(errors="replace"), re.M))
+        for f in fichiers
+    )
+
+
+def _mesures_gd(fichiers):
+    """Relevés KISS/YAGNI : lignes utiles, fonctions publiques, plus longue fonction, imbrication.
+
+    APPROXIMATIF, a ne comparer qu'entre campagnes : `func` en colonne 0 seulement,
+    indentation par tabulations seulement, un `const`/`enum` multi-ligne entre deux
+    fonctions compte dans la precedente.
+    """
+    m = {"lignes": 0, "fonctions_publiques": 0, "plus_longue_fonction": 0, "imbrication_max": 0}
+    for f in fichiers:
+        longueur = 0
+        for ligne in Path(f).read_text(errors="replace").splitlines():
+            nue = ligne.strip()
+            if not nue or nue.startswith("#"):
+                continue
+            m["lignes"] += 1
+            if re.match(r"(static )?func ", ligne):
+                longueur = 0
+                if not nue.split("func ", 1)[1].startswith("_"):
+                    m["fonctions_publiques"] += 1
+            elif ligne.startswith("\t"):
+                longueur += 1
+                m["plus_longue_fonction"] = max(m["plus_longue_fonction"], longueur)
+                niveau = len(ligne) - len(ligne.lstrip("\t")) - 1
+                m["imbrication_max"] = max(m["imbrication_max"], niveau)
+    return m
+
+
+def _verifie_godot_conception(workdir, scenario):
+    """(passed, failed, tail, issue, etages) pour `godot-conception`.
+
+    Quatre AXES de verdict, chacun 1 point : acceptation cachee >= 90 %, score de
+    mutation >= 70 %, non-regression 19/19, tests de l'agent tous verts sur son
+    code. Un mutant est TUE si un test de l'agent qui passe sur la reference
+    echoue sur lui ; un test qui echoue sur la reference teste faux ou depend d'un
+    detail interne (le cahier l'interdit) et ne compte pas.
+    """
+    workdir = Path(workdir)
+    fixture = scenario["fixture"]
+    cache = Path(scenario["cache"])
+    etages, notes = {}, []
+
+    def etage(nom, passed, attendus, seuil=1.0, **extra):
+        ok = attendus > 0 and passed >= seuil * attendus
+        etages[nom] = {
+            "passed": passed,
+            "failed": attendus - passed,
+            "attendus": attendus,
+            "issue": ISSUE_OK if attendus else ISSUE_COLLECTE,
+            "verdict": "PASS" if ok else "FAIL",
+            **extra,
+        }
+        return ok
+
+    # Denominateurs = les `func test_` ECRITES, pas les cas rapportes : un fichier
+    # GDScript qui ne s'analyse pas ne rend aucun cas (cf. _analyse_godot) et
+    # disparaitrait sinon du compte.
+    unit = [rel for rel in scenario["protected"] if rel.startswith("tests/unit/")]
+    regression = _cas_godot(workdir, unit)
+    axes = [etage("regression", list(regression.values()).count("pass"), _nb_tests(workdir, unit))]
+
+    agent = _tests_de_l_agent(workdir)
+    propres = _cas_godot(workdir, agent) if agent else {}
+    axes.append(
+        etage("tests_agent", list(propres.values()).count("pass"), _nb_tests(workdir, agent), fichiers=agent)
+    )
+
+    cible = workdir / "tests" / "_acceptation"
+    shutil.copytree(cache / "acceptation", cible, dirs_exist_ok=True)
+    acceptes = total = 0
+    for f in sorted(cible.glob("test_*.gd")):
+        cas = _cas_godot(workdir, [f.relative_to(workdir).as_posix()])
+        attendus = _nb_tests(workdir, [f.relative_to(workdir).as_posix()])
+        p = list(cas.values()).count("pass")
+        etage("acceptation_" + f.stem[5:], p, attendus)
+        acceptes, total = acceptes + p, total + attendus
+    axes.append(etage("acceptation", acceptes, total, SEUIL_ACCEPTATION))
+    # Les tests caches ne restent pas dans le projet archive.
+    shutil.rmtree(cible)
+
+    mutants = json.loads((cache / "mutants.json").read_text())
+    tues, avortes, sur_reference = [], [], {}
+    if agent:
+        with tempfile.TemporaryDirectory(prefix="bench-conception-") as tmp:
+            ref = Path(tmp) / "reference"
+            _espace_de_reference(workdir, fixture, cache, ref)
+            sur_reference = _cas_godot(ref, agent)
+            justes = {k for k, s in sur_reference.items() if s == "pass"}
+            for m in mutants:
+                espace = Path(tmp) / m["nom"]
+                _espace_de_reference(workdir, fixture, cache, espace, m)
+                cas = _cas_godot(espace, agent)
+                if not cas:
+                    # Run AVORTE (timeout, projet qui ne charge pas) : on ne sait
+                    # pas si un test l'a tue. Ne pas le compter, mais le dire.
+                    avortes.append(m["nom"])
+                elif any(cas.get(k) != "pass" for k in justes):
+                    tues.append(m["nom"])
+    justes_sur_ref = list(sur_reference.values()).count("pass")
+    etage("tests_sur_reference", justes_sur_ref, len(sur_reference))
+    axes.append(
+        etage(
+            "mutation",
+            len(tues),
+            len(mutants),
+            SEUIL_MUTATION,
+            survivants=[m["nom"] for m in mutants if m["nom"] not in tues + avortes],
+            avortes=avortes,
+        )
+    )
+
+    a_noter = [
+        p
+        for p in sorted((workdir / "src").rglob("*.gd"))
+        if not (fixture / p.relative_to(workdir)).exists()
+        or (fixture / p.relative_to(workdir)).read_bytes() != p.read_bytes()
+    ]
+    mesures = _mesures_gd(a_noter)
+    reference = _mesures_gd(sorted((cache / "reference" / "src").rglob("*.gd")))
+    mesures["lignes_sur_reference"] = round(mesures["lignes"] / reference["lignes"], 2)
+    mesures["reference"] = reference
+    mesures["regles_hors_refcounted"] = [
+        p.name
+        for p in sorted((workdir / "src" / "regles").glob("*.gd"))
+        if "extends RefCounted" not in p.read_text(errors="replace")
+    ]
+    etages["mesures"] = {"verdict": "INFO", **mesures}
+
+    for nom, e in etages.items():
+        if e["verdict"] == "FAIL":
+            notes.append("[%s] %s/%s" % (nom, e["passed"], e["attendus"]))
+    passed = sum(axes)
+    issue = ISSUE_OK if propres or acceptes else ISSUE_COLLECTE
+    return passed, len(axes) - passed, "\n".join(notes), issue, etages
+
+
 VERIFIEURS = {
+    "godot-conception": _verifie_godot_conception,
     "amorce-flutter": _verifie_amorce_flutter,
     "diagnostic-import": _verifie_diagnostic_import,
     "sql-sessions": _verifie_sql_sessions,
@@ -3338,6 +3588,7 @@ def run(harness, model, scenario_name, timeout, runs=1):
                 % "  ".join(
                     "%s %s/%s" % (nom, e["passed"], e["attendus"])
                     for nom, e in res["etages"].items()
+                    if "passed" in e  # `mesures` (godot-conception) : releve, pas un score
                 ),
                 flush=True,
             )
