@@ -1,0 +1,76 @@
+# Exposition d'OpenJarvis (assistant personnel, essai) sous jarvis.tgu.ovh.
+# Cible : conteneur podman sur l'hôte pc @ 192.168.88.250:8765 → HORS cluster
+#   (essai en cours ; passage in-cluster une fois l'outil validé).
+#
+# Pattern identique à config/paseo-external.yaml : Service SANS selector +
+#   EndpointSlice manuel. ⚠️ L'EndpointSlice est exclu d'ArgoCD : à appliquer à la main
+#     kubectl apply -f config/jarvis-external.yaml
+#
+# Accès : deux barrières chaînées.
+#   1. jarvis-oauth2-forwardauth@kubernetescrd → login GitHub obligatoire.
+#      Le Middleware ne relaie PAS `Authorization` : l'UI appelle l'API avec
+#      `Authorization: Bearer <OPENJARVIS_API_KEY>` (cf. mémoire
+#      traefik-forwardauth-strips-authorization).
+#   2. Clé API OpenJarvis (/v1, /api) saisie dans les réglages de l'UI.
+# ============================================================================
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: jarvis
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jarvis-host
+  namespace: jarvis
+spec:
+  ports:
+    - name: http
+      port: 8765
+      targetPort: 8765
+      protocol: TCP
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: jarvis-host-1
+  namespace: jarvis
+  labels:
+    kubernetes.io/service-name: jarvis-host
+addressType: IPv4
+ports:
+  - name: http
+    port: 8765
+    protocol: TCP
+endpoints:
+  - addresses:
+      - 192.168.88.250
+    conditions:
+      ready: true
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: jarvis-host
+  namespace: jarvis
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.middlewares: jarvis-oauth2-forwardauth@kubernetescrd
+spec:
+  ingressClassName: public
+  rules:
+    - host: jarvis.tgu.ovh
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: jarvis-host
+                port:
+                  number: 8765
+  tls:
+    - hosts:
+        - jarvis.tgu.ovh
+      secretName: jarvis-tls
