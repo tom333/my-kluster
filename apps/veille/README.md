@@ -5,8 +5,8 @@ le PVC `dkron-data`, **aucune base externe**), UI `https://veille.tgu.ovh` (LAN 
 
 | job | quand (heure NC) | fait quoi |
 |---|---|---|
-| `watch-llamacpp` | 6h40 | releases llama.cpp depuis le dernier tag vu, préfiltrées par mots-clés (CUDA, KV, gemma, serveur, outils…), + releases LocalAI → un appel gemma avec le profil. État `/data/etat/llamacpp.json` |
-| `watch-modeles` | 6h50 | nouveaux dépôts GGUF HF (auteurs de confiance + trending) → fiche de faits (API Hub : paramètres, contexte, template d'outils, licence, fichier ≤ 9,5 Go) → verdict face au modèle en place, ligne `nom\|url` à coller dans la file d'éval de pc. État `/data/etat/modeles.json` |
+| `watch-llamacpp` | 6h40 | releases llama.cpp depuis le dernier tag vu, préfiltrées par mots-clés (CUDA, KV, Qwen/MoE, serveur, outils…), + toutes les releases Strata et llamAmpere → un appel LLM (Qwen4) avec le profil. État `/data/etat/llamacpp.json` |
+| `watch-modeles` | 6h50 | nouveaux dépôts GGUF HF (auteurs de confiance + trending) → fiche de faits (API Hub : paramètres, contexte, template d'outils, licence, fichier ≤ 16 Go ; un MoE est toujours fiché, même en plusieurs parts) → verdict face au modèle de référence (Qwen4-35B-A3B), ligne `nom\|url` à coller dans la file d'éval de pc. État `/data/etat/modeles.json` |
 | `veille-matin` | 7h00 | `digest.py llm-local harnais-agents` |
 | `emploi-nc` | 7h30 | offres tech/data NC, 15 sources, dédup `/data/etat/emploi_nc_vues.json` |
 | `veille-soir` | 20h00 | `digest.py korben decouvertes data-ia 3d-assets gamedev arr` (arr : samedi) |
@@ -19,7 +19,7 @@ le PVC `dkron-data`, **aucune base externe**), UI `https://veille.tgu.ovh` (LAN 
 - **Les jobs** sont définis dans `code/jobs.json` (format de l'API Dkron, cron à 6 champs avec
   secondes, `timezone: Pacific/Noumea`). Appliqués au démarrage du pod (`postStart`) puis toutes
   les 10 min par `sync-jobs` ; un job retiré du fichier est supprimé.
-- **Un créneau = un job** qui enchaîne ses thèmes en série dans un seul processus : gemma est
+- **Un créneau = un job** qui enchaîne ses thèmes en série dans un seul processus : le modèle est
   chargé une fois et aucun digest ne l'évince. Un thème en échec n'arrête pas les suivants.
   (Le chaînage natif `parent_job` de Dkron s'arrête au premier échec : écarté.)
 - **Fenêtre glissante** (2026-11-13) : un digest ne lit que les non-lus publiés depuis

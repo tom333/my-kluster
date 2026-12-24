@@ -1,7 +1,7 @@
 [
  {
   "name": "watch-llamacpp",
-  "displayname": "Releases llama.cpp (filtrées) et LocalAI",
+  "displayname": "Releases Strata, llamAmpere et llama.cpp (filtrées)",
   "schedule": "0 40 6 * * *",
   "timezone": "Pacific/Noumea",
   "concurrency": "forbid",

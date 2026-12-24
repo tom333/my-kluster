@@ -1,4 +1,4 @@
-# Profil — ma stack, par rôle (2026-12-12)
+# Profil — ma stack, par rôle (2026-12-25)
 
 Ce fichier est injecté dans chaque appel LLM de la veille. Il sert à JUGER la pertinence
 d'une nouvelle (« ça touche quoi chez moi ? ») et à REPÉRER les alternatives (« qui joue le
@@ -12,14 +12,18 @@ remplace l'un des composants ci-dessous est précisément ce que je veux voir.
 ## Inférence LLM locale
 - Serveur : **llama-swap** (proxy OpenAI-compatible, un modèle à la fois, déchargé après
   30 min) devant le moteur **Strata** (q4-lite). LocalAI retiré le 2026-12-12.
-- Modèle unique : **Qwen4-35B-A3B** (MoE, 3 Md actifs, quant GSQ-RCO IQ3_XXS, experts en
-  RAM), 128K de contexte, ~2 000 tok/s d'ingestion, ~115 tok/s de génération. Banc maison
-  (projet Python à étendre, 62 tests) : 3/3 en 23 s médian, contre 128 s sous llama.cpp.
+- **Modèle de référence** (unique) : **Qwen4-35B-A3B** (MoE, 3 Md actifs, quant GSQ-RCO
+  IQ3_XXS, experts en RAM), 128K de contexte, ~1 800 tok/s d'ingestion, ~110 tok/s de
+  génération. Tout nouveau modèle se juge face à lui.
+- Moteur concurrent au banc : **llamAmpere** (fork de llama.cpp pour cartes Ampere, pack
+  Qwen4 ATX 3,5 bpw). En contexte long (94K) : génération 97 tok/s contre 88 pour Strata,
+  lecture plus rapide. Les releases de Strata ET de llamAmpere m'intéressent toutes.
+- Banc : Terminal-Bench 4.1 via Harbor avec le harnais pi (15 tâches, 1 h chacune).
 - Ce qui ferait changer : meilleur en code + appel d'outils fiable sur 12 Go de VRAM,
-  ou un moteur plus rapide que Strata pour ce modèle (llama.cpp, ik_llama, SGLang…).
+  ou un moteur plus rapide que Strata et llamAmpere pour ce modèle (ik_llama, SGLang…).
 
 ## Agents et harnais de codage
-- Harnais testés au banc : pi, nu, aider, opencode ; **Claude Code** au quotidien ;
+- Harnais retenu : **pi** (nu, aider, opencode testés au banc) ; **Claude Code** au quotidien ;
   **Paseo** orchestre les agents de code. Critères : comment le harnais pousse
   l'information au modèle, taille du préambule, format d'édition, support des serveurs
   OpenAI-compatibles locaux.

@@ -1,11 +1,12 @@
-"""Watcher llama.cpp + LocalAI : ce qui arrive dans MON backend d'inférence.
+"""Watcher moteurs d'inférence : Strata, llamAmpere et llama.cpp (leur amont).
 
 Usage : python3 llamacpp.py [--jours N]
 llama.cpp tague chaque commit (b12xxx, ~20 par jour) : le flux RSS brut est illisible.
 Ici : releases GitHub depuis le dernier tag vu → préfiltre déterministe par mots-clés
-(ce qui touche un backend CUDA, un serveur, gemma, le cache KV, les outils…) → UN appel
-gemma avec le profil → Telegram. Les releases LocalAI (ce qui atterrit réellement dans le
-cluster) sont toujours rapportées. État : /data/etat/llamacpp.json (dernier tag par dépôt).
+(ce qui touche un backend CUDA, un serveur, Qwen/MoE, le cache KV, les outils…) → UN appel
+LLM avec le profil → Telegram. Les releases de Strata (moteur en production) et de llamAmpere
+(moteur concurrent au banc) sont toujours rapportées. État : /data/etat/llamacpp.json
+(dernier tag par dépôt).
 """
 
 import datetime as dt
@@ -17,10 +18,19 @@ import sys
 import commun
 
 SENTINELLE = "RIEN_DE_NEUF"
-DEPOTS = {"llamacpp": "ggml-org/llama.cpp", "localai": "mudler/LocalAI"}
-# Ce qui peut toucher le backend cuda12-llama-cpp, le serveur ou gemma-4 chez nous.
+DEPOTS = {
+    "llamacpp": "ggml-org/llama.cpp",
+    "strata": "Niko1221/Strata",
+    "llamampere": "JakeATX/llamAmpere",
+}
+MOTEURS = ("strata", "llamampere")  # releases toujours rapportées, sans préfiltre
+# Dans une note de release de moteur (souvent > 30 000 car.) : les lignes qui nous concernent.
+CHEZ_NOUS = re.compile(
+    r"qwen|q4.?lite|\bmoe\b|expert|ampere|sm_?86|3060|\b12 ?g[bo]\b", re.I
+)
+# Ce qui peut toucher un moteur CUDA, le serveur ou Qwen4-35B-A3B (MoE) chez nous.
 GARDE = re.compile(
-    r"cuda|cublas|mmq|mma|flash.?att|kv.?cache|\bkv\b|gemma|gguf|quant|q4_0|q4_k|imatrix"
+    r"cuda|cublas|mmq|mma|flash.?att|kv.?cache|\bkv\b|qwen|\bmoe\b|expert|gguf|quant|q4_0|q4_k|imatrix"
     r"|server|tool.?call|grammar|jinja|template|chat|specul|draft|\bmtp\b|\bswa\b|context"
     r"|rope|sampl|embedd|rerank|batch|\boom\b|vram|memory leak|multimodal|mmproj|vision",
     re.I,
@@ -36,20 +46,24 @@ CONSIGNE = (
     "ligne '———'. Chaque item porte son lien EXACT sur une ligne '🔗 '. N'invente ni version "
     "ni chiffre. Sous 3000 caractères. Aucune introduction ni conclusion.\n\n"
     "PROFIL DE L'UTILISATEUR :\n%s\n\n"
-    "Tu reçois des releases récentes de llama.cpp (déjà préfiltrées : titre + description de "
-    "la PR) et de LocalAI. Chez l'utilisateur, llama.cpp n'arrive que par le backend "
-    "cuda12-llama-cpp de LocalAI : un changement llama.cpp est un gain FUTUR, pas immédiat.\n"
-    "🧰 LocalAI — pour CHAQUE release : version, ce qui change concrètement pour sa config "
-    "(backend llama.cpp, gemma-4, API), s'il doit agir.\n"
-    "🔧 llama.cpp — max 5 items qui changent VRAIMENT quelque chose pour un backend CUDA sur "
-    "RTX 3060 servant gemma-4-12b-it-qat en appel d'outils. Chaque item : une ligne de titre "
-    "avec emoji qui nomme le changement, puis une phrase « chez nous : » (effet concret, réglage "
-    "à toucher, risque). Exemple de forme, à ne pas recopier : « 🧩 Parseur PEG des arguments "
-    "d'outils » / « chez nous : appels d'outils gemma plus fiables au prochain backend ; risque : "
-    "schémas plus stricts ». Ignore les items périphériques (refactor, CI, "
+    "Tu reçois des releases récentes de Strata, de llamAmpere et de llama.cpp (déjà "
+    "préfiltrées : titre + description de la PR). Le modèle de référence est Qwen4-35B-A3B. "
+    "Strata est le moteur en production ; llamAmpere (fork de llama.cpp pour cartes Ampere) "
+    "est le moteur concurrent au banc. llama.cpp n'est pas déployé : un changement llama.cpp "
+    "est un gain FUTUR, s'il redescend dans llamAmpere.\n"
+    "🧰 Strata et 🧰 llamAmpere — pour CHAQUE release : version, ce qui change concrètement "
+    "pour Qwen4-35B-A3B sur RTX 3060 12 Go (débit, mémoire, contexte long, appel d'outils, "
+    "API), s'il doit mettre à jour. Une release qui ne touche que d'autres modèles ou d'autres "
+    "cartes : une ligne « rien pour Qwen4 ».\n"
+    "🔧 llama.cpp — max 5 items qui changent VRAIMENT quelque chose pour un moteur CUDA sur "
+    "RTX 3060 servant Qwen4-35B-A3B (MoE, experts en RAM) en appel d'outils. Chaque item : une "
+    "ligne de titre avec emoji qui nomme le changement, puis une phrase « chez nous : » (effet "
+    "concret, réglage à toucher, risque). Exemple de forme, à ne pas recopier : « 🧩 Parseur PEG "
+    "des arguments d'outils » / « chez nous : appels d'outils Qwen4 plus fiables quand llamAmpere "
+    "se recale ; risque : schémas plus stricts ». Ignore les items périphériques (refactor, CI, "
     "autres backends, conversion de modèles qu'il n'utilise pas). Le titre exact de la PR "
     "n'est pas requis, le lien l'est.\n"
-    "Si rien ne mérite d'être rapporté dans les deux sections : réponds exactement %s."
+    "Si rien ne mérite d'être rapporté dans aucune section : réponds exactement %s."
 )
 
 
@@ -82,6 +96,16 @@ def pr_texte(corps):
     return " ".join(t.split())[:600]
 
 
+def notes_moteur(corps):
+    """Début de la note + les lignes qui citent notre modèle ou notre carte."""
+    corps = re.sub(r"<[^>]+>", " ", corps or "")  # logos et balises HTML
+    nous = [l.strip() for l in corps.splitlines() if CHEZ_NOUS.search(l)]
+    return {
+        "debut": " ".join(corps.split())[:1500],
+        "lignes_qwen4_ou_3060": " | ".join(nous)[:2000],
+    }
+
+
 def main():
     jours = int(sys.argv[sys.argv.index("--jours") + 1]) if "--jours" in sys.argv else 2
     depuis_iso = (commun.maintenant() - dt.timedelta(days=jours)).strftime(
@@ -96,32 +120,38 @@ def main():
         and not AUTRE_BACKEND.search(pr_texte(r["body"])[:120])
     ]
     print(
-        "  llama.cpp : %d release(s), %d gardée(s) ; LocalAI : %d"
-        % (len(neuf["llamacpp"]), len(gardes), len(neuf["localai"])),
+        "  llama.cpp : %d release(s), %d gardée(s) ; Strata : %d ; llamAmpere : %d"
+        % (
+            len(neuf["llamacpp"]),
+            len(gardes),
+            len(neuf["strata"]),
+            len(neuf["llamampere"]),
+        ),
         flush=True,
     )
     bilan = "rien de neuf"
-    if gardes or neuf["localai"]:
+    if gardes or any(neuf[m] for m in MOTEURS):
         items = {
-            "localai": [
+            m: [
                 {
                     "version": r["tag_name"],
                     "date": r["published_at"][:10],
                     "lien": r["html_url"],
-                    "notes": " ".join((r["body"] or "").split())[:1500],
+                    "notes": notes_moteur(r["body"]),
                 }
-                for r in neuf["localai"]
-            ],
-            "llamacpp": [
-                {
-                    "tag": r["tag_name"],
-                    "date": r["published_at"][:10],
-                    "lien": r["html_url"],
-                    "pr": pr_texte(r["body"]),
-                }
-                for r in gardes
-            ],
+                for r in neuf[m]
+            ]
+            for m in MOTEURS
         }
+        items["llamacpp"] = [
+            {
+                "tag": r["tag_name"],
+                "date": r["published_at"][:10],
+                "lien": r["html_url"],
+                "pr": pr_texte(r["body"]),
+            }
+            for r in gardes
+        ]
         texte = commun.llm(
             CONSIGNE % (commun.profil(), SENTINELLE),
             json.dumps(items, ensure_ascii=False),
