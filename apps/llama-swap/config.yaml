@@ -33,9 +33,9 @@ models:
     env:
       - "STRATA_ALLOWED_HOSTS=llm.tgu.ovh,localai.tgu.ovh,llama-swap.localai.svc.cluster.local,llama-swap.localai.svc.cluster.local:8080,llama-swap.localai.svc,llama-swap.localai.svc:8080,llama-swap.localai,llama-swap.localai:8080,llama-swap,llama-swap:8080,localhost,localhost:8080"
     useModelName: qwen4-35b-a3b-gsq-rco-iq3_xxs
-    # Libère la VRAM après 30 min sans requête (comme le watchdog de LocalAI) :
+    # Libère la VRAM après 10 min sans requête (comme le watchdog de LocalAI) :
     # l'hôte se sert aussi de la carte (ComfyUI, jeux). Rechargement ~45 s.
-    ttl: 1800
+    ttl: 600
     aliases:
       - current
 

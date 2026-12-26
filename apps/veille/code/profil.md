@@ -11,7 +11,7 @@ remplace l'un des composants ci-dessous est précisément ce que je veux voir.
 
 ## Inférence LLM locale
 - Serveur : **llama-swap** (proxy OpenAI-compatible, un modèle à la fois, déchargé après
-  30 min) devant le moteur **Strata** (q4-lite). LocalAI retiré le 2026-12-12.
+  10 min) devant le moteur **Strata** (q4-lite). LocalAI retiré le 2026-12-12.
 - **Modèle de référence** (unique) : **Qwen4-35B-A3B** (MoE, 3 Md actifs, quant GSQ-RCO
   IQ3_XXS, experts en RAM), 128K de contexte, ~1 800 tok/s d'ingestion, ~110 tok/s de
   génération. Tout nouveau modèle se juge face à lui.
